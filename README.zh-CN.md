@@ -15,6 +15,22 @@
 | `agents/` | 专用 agent 配置 |
 | `commands/` | 常用命令模板 |
 | `scripts/` | 安装和检查脚本 |
+| `AGENTS.md` | 共享 agent 指令的唯一内容源 |
+| `docs/agent-instructions/` | 按需读取的仓库维护规范和任务路由 |
+
+## 项目级 AGENTS.md Skill
+
+[`project-agents-md`](skills/project-agents-md/README.md) 用于创建、审查或重构项目级 `AGENTS.md`，遵循 progressive disclosure：核对项目事实，精简根文件，优先引用已有文档，必要时再添加专项指令。支持普通仓库和 monorepo。
+
+通过当前 agent 支持的 skill 入口调用 `project-agents-md`。不附带任务时，它会介绍创建、只读审查、重构三个选项，等待选择后再调查项目。默认使用当前仓库，也可以指定其他项目路径。
+
+请求示例：
+
+- “使用 project-agents-md 为当前仓库创建 AGENTS.md。”
+- “使用 project-agents-md 审查现有 AGENTS.md，不修改文件。”
+- “使用 project-agents-md 重构 monorepo 的项目指令。”
+
+创建和重构会先展示具体方案，确认后才写入。Skill 内容为英文，生成的指令遵循目标项目的语言约定或用户要求。它不管理全局配置，也不默认创建 `CLAUDE.md`。完整流程见 [SKILL.md](skills/project-agents-md/SKILL.md)。
 
 ## 安装
 
@@ -40,6 +56,8 @@ Claude Code 和 Codex 会获得指向共享资源的运行时投影：
 
 - Claude Code：`~/.claude`
 - Codex：`~/.codex`
+
+`AGENTS.md` 是共享 agent 指令的唯一内容源。仓库中的 `CLAUDE.md` 仅导入它以保持兼容。安装脚本将 `AGENTS.md` 直接复制到 `~/.claude/CLAUDE.md` 和 `~/.codex/AGENTS.md`，全局指令不依赖导入解析。详细规范位于 [`docs/agent-instructions/`](docs/agent-instructions/)：仓库维护规范仅用于 ai-config，任务路由按需读取。该目录也会安装到 `~/.agents/docs/` 并投影到两个运行时 home，保证相对链接可访问；仓库其他文档不分发。
 
 Pi 可以通过配置直接扫描 `~/.agents/skills`；安装脚本不会写入 Pi 专用 home。
 

@@ -15,6 +15,22 @@ This repository is meant to be versioned on GitHub and reused across machines.
 | `agents/` | Specialized agent configuration |
 | `commands/` | Common command templates |
 | `scripts/` | Install and drift-check scripts |
+| `AGENTS.md` | Single source for shared agent instructions |
+| `docs/agent-instructions/` | On-demand repository maintenance and task-routing guidance |
+
+## Project AGENTS.md Skill
+
+[`project-agents-md`](skills/project-agents-md/README.md) creates, reviews, or refactors project-level `AGENTS.md` files using progressive disclosure. It checks project facts, keeps root instructions focused, and reuses existing documentation before adding supporting files. It supports single-package repositories and monorepos.
+
+Invoke the skill by name using your agent's supported skill interface. With no task specified, it introduces three choices—create, review without edits, or refactor—and waits for your choice before investigating the project. It defaults to the current repository; you can specify another project path.
+
+Example requests:
+
+- "Use project-agents-md to create an AGENTS.md for this repository."
+- "Use project-agents-md to review our AGENTS.md without editing files."
+- "Use project-agents-md to refactor our monorepo instructions."
+
+Creation and refactoring require approval of the concrete proposal before writing. The skill is written in English; generated instructions follow the target project's language requirements or your request. It does not manage global configuration or create `CLAUDE.md` by default. See its [workflow](skills/project-agents-md/SKILL.md) for details.
 
 ## Install
 
@@ -40,6 +56,8 @@ Claude Code and Codex then receive runtime projections that link back to the sha
 
 - Claude Code: `~/.claude`
 - Codex: `~/.codex`
+
+`AGENTS.md` is the single source for shared agent instructions. The repository's `CLAUDE.md` only imports it for compatibility. The installer copies `AGENTS.md` directly to both `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, so global instructions do not depend on resolving an import. Detailed instructions live in [`docs/agent-instructions/`](docs/agent-instructions/): repository maintenance applies only to ai-config; task routing is loaded as needed. This directory is also installed under `~/.agents/docs/` and projected into both runtime homes to keep relative links accessible. Other repository docs are not exported.
 
 Pi can be configured to scan `~/.agents/skills` directly; the installer does not write into a Pi-specific home.
 
