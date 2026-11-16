@@ -1,6 +1,7 @@
 {
   "version": 1,
   "skills": {
+    "project-agents-md": {"source": "softaworks/agent-toolkit", "sourceType": "github", "skillPath": "skills/agent-md-refactor/SKILL.md", "sourceCommit": "3027f20f3181758385a1bb8c022d4041dfb4de84", "computedHash": "8ba7a104e7d882be939eac116ccb2acebea6b26609a9a6c48e9631c84c39df12"},
     "hallmark": {"source": "Nutlope/hallmark", "sourceType": "github", "skillPath": "skills/hallmark/SKILL.md", "computedHash": "25a1ff92d925b2389e8409f42fb8ad7e033fceca8b5d1f07ed4ca4c28da53dc3"},
     "gpui-kit-design-guides": {"source": "longbridge/gpui-kit", "sourceType": "github", "skillPath": "skills/gpui-kit-design-guides/SKILL.md", "computedHash": "19854dca8933228f3285a9f565585aad5ebb39ffe63b68e48b2cf8b33b48c69a"},
     "gpui-kit": {"source": "longbridge/gpui-kit", "sourceType": "github", "skillPath": "skills/gpui-kit/SKILL.md", "computedHash": "ed4ff2a48ca0abcda07d460cd0d1fb67dcc3caf209c3253e35e49ddf8ae95e01"},
