@@ -20,7 +20,7 @@ function fixture(t) {
   fs.writeFileSync(path.join(root, 'rules', 'rule.md'), 'v1');
   fs.mkdirSync(path.join(root, 'skills', 'example'), { recursive: true });
   fs.writeFileSync(path.join(root, 'skills', 'example', 'SKILL.md'), 'example v1');
-  fs.writeFileSync(path.join(root, 'CLAUDE.md'), 'v1');
+  fs.writeFileSync(path.join(root, 'CLAUDE.md'), '@AGENTS.md\n');
   fs.writeFileSync(path.join(root, 'AGENTS.md'), 'v1');
   const env = {
     ...process.env,
@@ -61,6 +61,79 @@ for (const runner of runners) {
     succeeds(run(f, runner, 'install'));
   });
 
+  test(`${runner}: runtime instructions use AGENTS.md without a CLAUDE.md source`, (t) => {
+    const f = fixture(t);
+    fs.unlinkSync(path.join(f.root, 'CLAUDE.md'));
+    succeeds(run(f, runner, 'install'));
+    for (const [home, name] of [[f.env.CLAUDE_HOME, 'CLAUDE.md'], [f.env.CODEX_HOME, 'AGENTS.md']]) {
+      assert.equal(fs.readFileSync(path.join(home, name), 'utf8'), 'v1');
+    }
+    succeeds(run(f, runner, 'check'));
+  });
+
+  test(`${runner}: instruction docs are projected, checked and upgraded without owning other docs`, (t) => {
+    const f = fixture(t);
+    const relative = path.join('docs', 'agent-instructions');
+    fs.mkdirSync(path.join(f.root, relative), { recursive: true });
+    fs.writeFileSync(path.join(f.root, relative, 'task-routing.md'), 'routing v1');
+    fs.writeFileSync(path.join(f.root, 'docs', 'private.md'), 'not exported');
+    for (const home of [f.env.AGENTS_HOME, f.env.CLAUDE_HOME, f.env.CODEX_HOME]) {
+      fs.mkdirSync(path.join(home, 'docs'), { recursive: true });
+      fs.writeFileSync(path.join(home, 'docs', 'user.md'), 'preserve');
+    }
+    succeeds(run(f, runner, 'install'));
+    for (const home of [f.env.AGENTS_HOME, f.env.CLAUDE_HOME, f.env.CODEX_HOME]) {
+      assert.equal(fs.readFileSync(path.join(home, relative, 'task-routing.md'), 'utf8'), 'routing v1');
+      assert.equal(fs.existsSync(path.join(home, 'docs', 'private.md')), false);
+    }
+    succeeds(run(f, runner, 'check'));
+    fs.writeFileSync(path.join(f.root, relative, 'task-routing.md'), 'routing v2');
+    assert.equal(run(f, runner, 'check').status, 1);
+    succeeds(run(f, runner, 'install'));
+    for (const home of [f.env.AGENTS_HOME, f.env.CLAUDE_HOME, f.env.CODEX_HOME]) {
+      assert.equal(fs.readFileSync(path.join(home, relative, 'task-routing.md'), 'utf8'), 'routing v2');
+    }
+    fs.writeFileSync(path.join(f.env.AGENTS_HOME, relative, 'task-routing.md'), 'user edit');
+    assert.equal(run(f, runner, 'check').status, 1);
+    assert.equal(run(f, runner, 'install').status, 1);
+    succeeds(run(f, runner, 'install', ['--force']));
+    fs.rmSync(path.join(f.root, relative), { recursive: true });
+    succeeds(run(f, runner, 'install'));
+    for (const home of [f.env.AGENTS_HOME, f.env.CLAUDE_HOME, f.env.CODEX_HOME]) {
+      assert.equal(fs.existsSync(path.join(home, relative)), false);
+      assert.equal(fs.readFileSync(path.join(home, 'docs', 'user.md'), 'utf8'), 'preserve');
+    }
+    succeeds(run(f, runner, 'check'));
+  });
+
+  test(`${runner}: actual instruction links resolve in the repository and installed runtime homes`, (t) => {
+    const f = fixture(t);
+    const repo = path.dirname(scripts);
+    const files = ['AGENTS.md', 'docs/agent-instructions/repository-maintenance.md', 'docs/agent-instructions/task-routing.md'];
+    for (const relative of files) {
+      const source = path.join(repo, relative);
+      fs.mkdirSync(path.dirname(path.join(f.root, relative)), { recursive: true });
+      fs.copyFileSync(source, path.join(f.root, relative));
+      for (const [, link] of fs.readFileSync(source, 'utf8').matchAll(/\]\(([^)]+)\)/g)) {
+        const target = path.resolve(path.dirname(source), link);
+        assert.ok(fs.statSync(target).isFile(), `Missing instruction target: ${target}`);
+        const destination = path.join(f.root, path.relative(repo, target));
+        fs.mkdirSync(path.dirname(destination), { recursive: true });
+        fs.copyFileSync(target, destination);
+      }
+    }
+    succeeds(run(f, runner, 'install'));
+    for (const home of [f.env.CLAUDE_HOME, f.env.CODEX_HOME]) {
+      for (const relative of files) {
+        const installed = path.join(home, relative === 'AGENTS.md' && home === f.env.CLAUDE_HOME ? 'CLAUDE.md' : relative);
+        for (const [, link] of fs.readFileSync(installed, 'utf8').matchAll(/\]\(([^)]+)\)/g)) {
+          assert.ok(fs.statSync(path.resolve(path.dirname(installed), link)).isFile(), `Unreachable installed link: ${link}`);
+        }
+      }
+    }
+    succeeds(run(f, runner, 'check'));
+  });
+
   test(`${runner}: managed extra files block dry-run and execution without deletion`, (t) => {
     const f = fixture(t);
     succeeds(run(f, runner, 'install'));
@@ -93,10 +166,11 @@ for (const runner of runners) {
       fs.cpSync(path.join(f.root, 'rules'), projection, { recursive: true });
     }
     fs.writeFileSync(path.join(f.root, 'rules', 'rule.md'), 'v2');
-    fs.writeFileSync(path.join(f.root, 'CLAUDE.md'), 'v2');
+    fs.writeFileSync(path.join(f.root, 'AGENTS.md'), 'v2');
     succeeds(run(f, runner, 'install'));
     assert.equal(fs.readFileSync(path.join(projection, 'rule.md'), 'utf8'), 'v2');
     assert.equal(fs.readFileSync(path.join(f.env.CLAUDE_HOME, 'CLAUDE.md'), 'utf8'), 'v2');
+    assert.equal(fs.readFileSync(path.join(f.env.CODEX_HOME, 'AGENTS.md'), 'utf8'), 'v2');
     succeeds(run(f, runner, 'check'));
   });
 

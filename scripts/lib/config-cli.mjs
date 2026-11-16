@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const sharedDirs = ['rules', 'skills', 'agents', 'commands', 'templates', 'assets', 'references', 'scripts'];
+const sharedDirs = ['rules', 'skills', 'agents', 'commands', 'templates', 'assets', 'references', 'scripts', 'docs'];
 const fileScopes = new Set(['rules', 'agents', 'commands', 'scripts']);
 const localDirs = new Set(['.git', '.claude', '.codex', '.pi', 'node_modules', '__pycache__']);
 const helpers = ['inline-template.mjs', 'export-resume-pdf.mjs'];
@@ -70,11 +70,14 @@ function unitPath(home, destination) {
   const parts = path.relative(home, destination).split(path.sep);
   if (parts.length < 2 || !sharedDirs.includes(parts[0]) || parts.some((part) => !part || ['.', '..'].includes(part))) return false;
   if (!fileScopes.has(parts[0]) && parts.length !== 2) return false;
+  if (parts[0] === 'docs' && parts[1] !== 'agent-instructions') return false;
   if ((fileScopes.has(parts[0]) && parts.slice(1).some((part) => localDirs.has(part))) || (parts[0] === 'skills' && (parts[1] === '.system' || localDirs.has(parts[1])))) return false;
   return parts[0] !== 'scripts' || (parts.length === 2 && helpers.includes(parts[1]));
 }
 
 function sourceUnits(source, rel) {
+  // 只分发按需指令文档，不导出仓库的其他文档。
+  if (rel === 'docs') return exists(path.join(source, 'agent-instructions')) ? ['agent-instructions'] : [];
   if (rel === 'scripts') return helpers.filter((name) => exists(path.join(source, name)));
   if (!fileScopes.has(rel)) return fs.readdirSync(source).sort().filter((name) => rel !== 'skills' || !localDirs.has(name));
   const units = [];
@@ -202,7 +205,7 @@ function resources(c) {
     }
   }
   for (const [rel, label] of [['CLAUDE.md', 'claude'], ['AGENTS.md', 'codex']]) {
-    const source = path.join(c.root, rel);
+    const source = path.join(c.root, 'AGENTS.md');
     if (!exists(source)) continue;
     const content = snapshot(source);
     if (content['.'].type !== 'file') throw new Error(`Runtime source must be a regular file: ${source}`);
