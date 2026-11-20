@@ -3,8 +3,10 @@
 ## Meta
 
 - Participants: <PM>、<后端>、<设计>、<前端>
-- Status: Drafting | In Review | Approved | In Progress | Shipped
-- Target release: vX.Y.Z (YYYY-MM-DD)
+- Status: Drafting | In Review | Approved | In Progress | Shipped | Deprecated
+- Target release: <预期软件发布版本及日期；未知时标明待定>
+
+<!-- Participants 记录协作参与人，不是最近修改人；Target release 是预期软件发布版本，不是 PRD 修订版本号。 -->
 
 ## Objectives
 

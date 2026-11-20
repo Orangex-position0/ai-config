@@ -1,8 +1,8 @@
 # ADR NNN: <短名词短语>
 
 - **状态**：proposed | accepted | rejected | deprecated | superseded by ADR MMM
-- **日期**：YYYY-MM-DD
-- **作者**：姓名/团队
+- **日期**：<ADR 创建日期 YYYY-MM-DD；不随文字修订更新>
+- **作者**：<决策负责人或团队>
 
 ## 上下文
 

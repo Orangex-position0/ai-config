@@ -3,8 +3,10 @@
 ## Meta
 
 - Participants: <PM>, <Backend>, <Design>, <Frontend>
-- Status: Drafting | In Review | Approved | In Progress | Shipped
-- Target release: vX.Y.Z (YYYY-MM-DD)
+- Status: Drafting | In Review | Approved | In Progress | Shipped | Deprecated
+- Target release: <Expected software release version and date; mark as TBD if unknown>
+
+<!-- Participants identifies collaborators, not the latest editor. Target release is the expected software release, not a PRD revision number. -->
 
 ## Objectives
 

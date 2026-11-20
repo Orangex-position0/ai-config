@@ -1,8 +1,8 @@
 # ADR NNN: <Short Noun Phrase>
 
 - **Status**: proposed | accepted | rejected | deprecated | superseded by ADR MMM
-- **Date**: YYYY-MM-DD
-- **Authors**: Name / team
+- **Date**: <ADR creation date, YYYY-MM-DD; do not refresh for prose edits>
+- **Authors**: <Decision owner or team>
 
 ## Context
 

@@ -71,11 +71,13 @@ Security notes:
 
 ## Versioning
 
-- Current version: v<major>.<minor>.<patch>
+- The API version is defined under Basics; do not maintain a separate document revision number.
 - Compatibility policy: <compatibility and deprecation policy>
 
-## Change Log
+## API Contract Changes
 
-| Version | Date       | Author | Summary |
-| ------- | ---------- | ------ | ------- |
-| v0.1.0 | YYYY-MM-DD | <name> | Initialize API documentation |
+<!-- Record API additions, behavior changes, and deprecations. Use Git history for prose-only corrections; these do not create a new API version. -->
+
+| API Version | Date | Contract Change | Related Record |
+| ----------- | ---- | --------------- | -------------- |
+| <API version> | <YYYY-MM-DD> | <Contract change and compatibility impact> | <PR / issue / release record> |
