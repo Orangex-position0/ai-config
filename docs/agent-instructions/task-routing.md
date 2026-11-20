@@ -8,6 +8,7 @@
 | --- | --- |
 | 创建、调整或审查 AI Coding 配置资源的分层 | [资源管理](../../rules/ai-coding-resource-management.md) |
 | DDD 架构设计或边界调整 | [架构规则](../../rules/ddd-architecture.md) |
+| 设计、修改或重构公共函数、类或模块接口 | 读取并遵循 [公共接口设计规范](../../rules/public-api-design.md) |
 | 编写 API 文档 | [API 文档规则](../../rules/api-documentation.md) |
 | 编写或审计 ADR | [ADR 规则](../../rules/adr-writing.md) |
 | 编写 PRD | [PRD 规则](../../rules/prd-writing.md) |
