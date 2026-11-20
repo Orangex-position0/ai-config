@@ -78,7 +78,7 @@ BDD 场景（Given/When/Then）→ 翻译为代码层测试 → TDD 循环写实
 ## 文件存放
 
 - 命名：`feature-name.feature`（Gherkin）
-- 存放：`docs/features/` 或 `tests/features/` 目录
+- 存放：默认 `docs/features/` 或 `tests/features/`；多语言项目可使用 `docs/<language>/features/`、`tests/features/<language>/` 或语言后缀。译本保持场景含义一致，不因文档双语自动重复注册和执行测试
 
 ## 反模式
 
@@ -92,7 +92,7 @@ BDD 场景（Given/When/Then）→ 翻译为代码层测试 → TDD 循环写实
 
 ## 模板来源
 
-项目初始化时使用 `skills/project-bootstrap/assets/templates/feature-template.feature` 作为 Gherkin 空白模板。本 rule 只定义 BDD 质量约束，不保存可复制模板正文。
+项目初始化时使用 `skills/project-bootstrap/assets/templates/<language>/feature-template.feature` 作为 Gherkin 空白模板。本 rule 只定义 BDD 质量约束，不保存可复制模板正文。
 
 ### 代码层示例（Java）
 

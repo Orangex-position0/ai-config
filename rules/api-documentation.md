@@ -1,6 +1,7 @@
 ---
 paths:
   - "**/docs/api/**/*.md"
+  - "**/docs/*/api/**/*.md"
   - "**/docs/**/*api*.md"
   - "**/docs/**/*接口*.md"
   - "**/openapi*.{yaml,yml,json}"
@@ -16,7 +17,7 @@ paths:
 
 ## 模板来源
 
-项目初始化时使用 `skills/project-bootstrap/assets/templates/api-template.md` 作为空白模板。本 rule 只定义接口文档质量约束，不保存可复制模板正文。
+项目初始化时使用 `skills/project-bootstrap/assets/templates/<language>/api-template.md` 作为空白模板。本 rule 只定义接口文档质量约束，不保存可复制模板正文。
 
 ## 接口名称
 

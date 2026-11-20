@@ -13,8 +13,10 @@ description: Use when initializing or retrofitting a repository with project sca
 
 核心约束：
 
-- 文档模板（ADR / PRD / BDD / API / CHANGELOG）一律来自 `assets/templates/<language>/`，避免长模板常驻 rules 上下文。
-- 使用本 skill 前必须先询问用户选择 `zh-CN`（中文模板）还是 `en`（English templates）；即使能从项目语境推断，也不能自动选择。
+- 文档模板（架构 / 模块设计 / 提案 / ADR / PRD / BDD / API / CHANGELOG）一律来自 `assets/templates/<language>/`，避免长模板常驻 rules 上下文。
+- **文档职责边界**：文档模板物化仅创建空白骨架，不调查或核实项目架构。文档类型、现状与提案分离、核实信息及维护规则见 [文档模板使用说明](references/documentation.md)；在 Step 2 读取。
+- **语言方案必须确认**：使用本 skill 前先确认中文、英文或双语；双语须一并确认主语言（内容源语言）和需要双语的文档类型。不默认英文为主，不因选择双语就将全部文档生成两份。
+- **项目指令可选**：用户确认后，项目级 `AGENTS.md` 的创建或调整明确委托 `project-agents-md`，先检查可用性，再按其流程展示具体方案并取得写入确认；本 skill 不另建通用指令模板。缺少依赖只阻断该可选项，不自动安装，也不冒充已完成。
 - rules 只提供质量约束和验收标准；模板变更必须同步检查对应 rule 是否仍满足字段要求。
 - GitHub issue / PR 模板来自本仓库 `templates/github/`，只在目标项目会开源到 GitHub 时物化。
 - rules 未覆盖的通用编排知识才写进 `references/<stack>.md`；技术栈专属工具链细节由对应 skill 持有。
@@ -32,11 +34,15 @@ description: Use when initializing or retrofitting a repository with project sca
 
 ### Step 1 · 确认模板语言、目标项目与技术栈
 
-1. 先询问用户选择文档模板语言：
-   - `zh-CN`：中文模板，适合中文工作环境、个人中文项目、内部项目。
-   - `en`：English templates，适合开源项目、国际协作、英文 README / docs 项目。
-   用户未回答前，不执行后续步骤。
-2. 确认目标项目根目录。若不含 `.git/`，先提示 `git init`。
+1. 先询问用户选择文档语言方案：
+   - `zh-CN`：单语中文。
+   - `en`：单语英文。
+   - 双语：`zh-CN` + `en`。在同一轮询问主语言（内容源语言），以及哪些文档需要双语：架构、ADR、PRD、模块设计、提案、BDD、API、CHANGELOG；未选类型只使用主语言。API 仍受接口需求条件约束。
+   若用户已明确给出上述选择，直接复用，不重复询问；选择不完整时只补问缺项。未确认语言方案前，不执行后续步骤。
+2. 确认目标项目根目录。若不含 `.git/`，先提示 `git init`。检查根 `AGENTS.md`：
+   - 用户已明确需要或不需要时记录选择，不重复询问。
+   - 文件不存在且用户未指定时，合并到初始化选项中询问：`是否生成项目级 AGENTS.md，用于记录必要的项目约束、验证命令及文档同步要求？` 不把未回答视为同意；该选择不阻断独立的初始化工作。
+   - 已有文件默认保留；如发现缺少文档同步约定，只提出补充建议。用户明确同意调整后才进入 Step 9，不按新文件覆盖。
 3. 检测技术栈信号。记录同一 Git 仓库内命中的所有前后端技术栈；下列顺序只用于区分 Tauri 与独立 Rust，不得因先命中 Java 就忽略 Vue/React：
    - `pom.xml` / `build.gradle*` / `**/*.java` → **Java/Spring**
    - `src-tauri/tauri.conf.json` + `src-tauri/Cargo.toml` 的 Tauri v2 依赖，或 `package.json` 含 Tauri v2 `@tauri-apps/cli` / `tauri dev` / `tauri build` 且存在 `src-tauri/` → **Tauri v2**；检查前端框架，React+TS 才进入 `references/tauri.md`，Vue 前端先报告未覆盖的组合栈。
@@ -46,14 +52,14 @@ description: Use when initializing or retrofitting a repository with project sca
    - `pyproject.toml` / `requirements*.txt` / `setup.py` / `setup.cfg` / `**/*.py` → **Python**
    - 以上皆无 → 主动询问用户；若用户也不指定，则退化为「仅文档模板」，并在收尾说明跳过技术栈 hooks 与目录骨架。
 4. 判断是否存在 API/接口契约需求，满足任一条件即视为需要：
-   - 用户明确提到「接口」「API」「前后端分离」「后端调用」「OpenAPI」「Swagger」。
+   - 用户明确提出「接口」「API」「前后端分离」「后端调用」「OpenAPI」「Swagger」等接口需求；仅在语言范围选择中勾选 API 双语不算接口需求。
    - Java/Spring 项目含 `Controller` / `RestController` / `RouterFunction` / `application*.yml` 等 Web 信号。
    - React/Vue + TypeScript 项目含 `src/app/api/`、`pages/api/`、`server/`、`api/`、`openapi*.yaml`、`swagger*.yaml` 等信号。
    - Python 项目含 `fastapi`、`flask`、`django`、`litestar`、`starlette`、`openapi*.yaml`、`swagger*.yaml`、`src/**/api/` 等 Web/API 信号。
    - Rust 项目含 `axum`、`actix-web`、`rocket`、`poem`、`warp`、`utoipa` 等 Web/API 依赖或路由目录。
 5. 技术栈检测不到时**主动询问**，不要默认假设技术栈；API/接口契约需求不明时只在收尾说明中标记跳过，不为此单独打断。
 
-→ 验证：已确定 `<language>`、`<project-root>`、同一 Git 仓库中的全部技术栈，以及是否需要 API 文档模板。
+→ 验证：已确定语言模式、主语言及双语范围（如适用）、`<project-root>`、同一 Git 仓库中的全部技术栈，以及是否需要 API 文档模板；已记录 `AGENTS.md` 的创建／调整、保留、拒绝或待确认状态。`<language>` 始终表示单个模板资产的语言 `zh-CN` 或 `en`，不是“双语”目录名。
 
 ### Step 2 · 读取 rules 质量约束与本 skill 模板
 
@@ -68,29 +74,41 @@ description: Use when initializing or retrofitting a repository with project sca
 | CHANGELOG | `<rules>/changelog-standards.md` | 核心原则 + 分类规则 + 语言选择 |
 | commit-msg 校验依据 | `<rules>/common/conventional-commit.md` | 项目特定约定 |
 
-再按下表 Read 本 skill 的模板资产：
+读取 [文档模板使用说明](references/documentation.md)，作为架构、模块设计与提案模板的质量约束；这些模板不要求新增专用 rule。检查目标项目的文档约定和现有架构入口，按其中的「语言方案与路径映射」建立文档计划，记录每项的语言、源模板、目标路径及创建／跳过原因。优先沿用既有布局；无约定的成套双语文档默认使用语言目录，用户明确选择的少量双语文件可用后缀。下表是单语默认路径，不得绕过文档计划硬编码双语产物路径：
 
 | 目标文件 | 模板资产 |
 |---|---|
+| `ARCHITECTURE.md`（已有架构入口时沿用并跳过创建） | `assets/templates/<language>/architecture-template.md` |
+| `docs/design/design-template.md` | `assets/templates/<language>/design-template.md` |
+| `docs/proposals/proposal-template.md` | `assets/templates/<language>/proposal-template.md` |
 | `docs/adr/adr-template.md` | `assets/templates/<language>/adr-template.md` |
 | `docs/prd/prd-template.md` | `assets/templates/<language>/prd-template.md` |
 | `docs/features/feature-template.feature` | `assets/templates/<language>/feature-template.feature` |
 | `docs/api/api-template.md`（按需） | `assets/templates/<language>/api-template.md` |
 | `CHANGELOG.md` | `assets/templates/<language>/changelog-template.md` |
 
-→ 验证：已读到相关 rules 质量约束与需要物化的模板资产。
+按文档计划读取实际需要的语言模板；源资产保留语言目录和原文件名，不添加语言后缀。
+
+→ 验证：已读到相关 rules、文档模板使用说明与所需语言模板；文档计划已明确实际产物路径、双语配对和既有架构入口，无路径冲突或隐式迁移。
 
 ### Step 3 · 物化文档模板（语言无关）
 
-在 `<project-root>/` 下生成 AI coding 三件套文档模板 + CHANGELOG。若目标项目包含后端接口、前后端分离边界、API route、或用户明确提到「接口 / API / 后端调用」，同时生成 API 文档模板：
+在 `<project-root>/` 下按 Step 2 的文档计划物化架构骨架、模块设计与提案空白模板、ADR / PRD / BDD 模板和 CHANGELOG；单语默认对应如下，双语按使用说明映射路径。全部保留模板占位符，不填充未经核实的项目内容。已有同名文件跳过并提示，不覆盖。若目标项目存在 API/接口契约需求，同时生成 API 文档模板：
 
 1. `docs/adr/adr-template.md` ← `assets/templates/<language>/adr-template.md`（占位符 `<...>` 保留）。
 2. `docs/prd/prd-template.md` ← `assets/templates/<language>/prd-template.md`。
 3. `docs/features/feature-template.feature` ← `assets/templates/<language>/feature-template.feature`。默认放 `docs/features/`；若项目偏好可执行规约紧邻测试代码，改 `tests/features/`（rules 两者皆允许）。
 4. `CHANGELOG.md` ← `assets/templates/<language>/changelog-template.md`。
 5. `docs/api/api-template.md` ← `assets/templates/<language>/api-template.md`。仅在项目存在 API/接口契约需求时生成；纯前端静态站点、CLI、库项目默认跳过，并在收尾说明中标记为跳过。若项目已有 `openapi.yaml` / `swagger.yaml`，仍生成 Markdown 模板作为“如何调用”的人工说明入口，但不得覆盖既有规范文件。
+6. `ARCHITECTURE.md` ← `assets/templates/<language>/architecture-template.md`。默认创建待填写骨架；若已有其他位置的当前架构文档，沿用其位置并跳过创建，不增加重复入口。
+7. `docs/design/design-template.md` ← `assets/templates/<language>/design-template.md`。只创建可复用模板，不凭空创建具体模块文档。
+8. `docs/proposals/proposal-template.md` ← `assets/templates/<language>/proposal-template.md`。只创建可复用模板，不凭空创建具体提案。
 
-→ 验证：基础四个文件存在；需要 API 文档时第五个文件存在；生成文件满足对应 rules 字段要求；跳过 API 文档时说明跳过原因。
+双语文档只为已选类型创建两种语言的骨架；未选类型使用主语言。按使用说明添加实际路径的语言互链；语言目录布局下，新建根架构入口仅作导航，不复制正文。CHANGELOG 遵循其专用双语规则，不机械复制到语言目录。已有正式文档缺少译文时只报告缺口，不自动翻译，也不创建空白文档冒充译文。
+
+架构和模块设计骨架保持“尚未核实”状态，不自动填写核实日期或 commit SHA。具体文档的编写和核实不属于本步骤；未实施内容仅放在明确标记为 `Proposed` 的提案中。其他路径约定与维护要求见 [文档模板使用说明](references/documentation.md)。
+
+→ 验证：按文档计划逐项核对实际文件或跳过原因；单语默认七项，需要 API 时额外增加 API 模板。双语仅扩展已选范围，语言互链目标存在，既有文件未改动，架构入口与正文不重复；生成文件满足相关 rules，现状骨架未被标记为已核实，API 跳过原因明确。
 
 ### Step 4 · 判断是否物化 GitHub 开源模板
 
@@ -172,17 +190,29 @@ description: Use when initializing or retrofitting a repository with project sca
 
 **收尾提醒用户**：本地 hook 可被 `git commit --no-verify` 绕过，安全强制必须走 CI（参见 `rules/java/java-workflow-standards.md` §4，该原则跨栈通用）。
 
+### Step 9 · 可选委托项目级 AGENTS.md
+
+仅当用户在 Step 1 或后续明确同意创建／调整项目级 `AGENTS.md` 时，读取 [项目指令委托](references/agents-md.md)，先解析并完整读取 `project-agents-md` 的实际 `SKILL.md`，再按其流程处理。传入目标根目录、本次实际生成／跳过的文件、验证命令的依据及执行结果、实际文档路径和用户需求；不把通用初始化授权当作具体指令内容的写入批准。
+
+由受托 skill 展示精简的项目指令方案，包括适用的文档同步约定，取得用户对具体内容的确认后再写入。使用用户确认的单一指令语言，不因文档双语选项自动生成两个 `AGENTS.md`；已有文件仅做获准的局部调整。未安装／未发现、路径失效或读取失败时，按委托说明显式提示原因，本项标记未完成，其他独立产物保留；不得自动安装或自行生成替代指令文件。
+
+→ 验证：按实际状态汇报用户选择跳过、等待确认、依赖不可用，或已按获准方案创建／调整；仅完成该项实际验证后才标记完成。检查项目命令和引用可追溯、原有有效指令及无关内容保留、无自动生成的双语副本或兼容入口文件。
+
 ## 产物清单（执行前内部核对，收尾汇报）
 
-除模板语言、技术栈不明、GitHub 开源状态不明外，不单独要求用户确认本清单；执行前用它核对范围，收尾按实际生成 / 跳过项汇报。
+除语言方案、可选 `AGENTS.md` 及其具体内容、技术栈不明、GitHub 开源状态不明外，不单独要求用户确认本清单；执行前用它核对范围，收尾按文档计划汇报实际语言、生成／跳过路径与待翻译项。以下文档路径为单语默认值，双语或已有约定时以文档计划为准。
 
-AI coding 三件套 + 工程基础设施：
+文档骨架与模板 + 工程基础设施：
 
+- `ARCHITECTURE.md` — 待填写、尚未核实的项目架构骨架（已有其他位置的架构入口时沿用并跳过创建）
+- `docs/design/design-template.md` — 可复用模块设计空白模板，不创建具体模块文档
+- `docs/proposals/proposal-template.md` — 可复用未实施提案空白模板，不创建具体提案
 - `docs/adr/adr-template.md` — ADR 空白模板
 - `docs/prd/prd-template.md` — PRD 空白模板
 - `docs/features/feature-template.feature` — BDD Gherkin 空白模板
 - `docs/api/api-template.md` — API / 接口文档空白模板（存在 API/接口契约需求时）
 - `CHANGELOG.md` — Keep a Changelog 初始文件
+- `AGENTS.md` — 可选项目指令，由 `project-agents-md` 在可用且具体方案获准后创建／局部调整，不属于空白文档模板
 - `.github/pull_request_template.md` — GitHub PR 模板（仅开源到 GitHub 时）
 - `.github/ISSUE_TEMPLATE/*.md` — GitHub issue 模板（仅开源到 GitHub 时）
 - `.github/workflows/ci.yml` — GitHub Actions 最小 CI（按 GitHub/CI 信号生成；Rust/Tauri 委托对应 workflow skill）
@@ -197,6 +227,8 @@ AI coding 三件套 + 工程基础设施：
 
 ## 委托 / 跳过项
 
+- 项目级 `AGENTS.md` — 仅在用户同意时委托 `project-agents-md`；可用性检查、缺失提示、文档同步需求及写入确认见 Step 9 与 [项目指令委托](references/agents-md.md)。未选择时不加载该可选依赖。
+- 正式架构／模块设计文档的代码调查、编写与核实 — 不在初始化中执行；用户需要时单独处理。C4 图示、具体模块文档与具体提案不默认生成。
 - CD/release workflow — 本 skill 不生成发布流水线；需要发布、Docker、PyPI、npm、Maven Central、coverage upload 或定时任务时，由用户明确提出后再处理。
 - Rust CI — 委托 `$rust-workflow`。
 - Tauri v2 的 capabilities、IPC、窗口、打包、签名和发布 — 用户明确提出后再处理；基础组合编排见 `references/tauri.md`。
@@ -204,10 +236,10 @@ AI coding 三件套 + 工程基础设施：
 ## 执行约束
 
 - **Windows 编码**：调用 Python/Node 工具链时设 `PYTHONUTF8=1`，避免 GBK 编码撞 emoji 报错。
-- **幂等**：目标文件已存在则跳过并提示，绝不覆盖用户既有改动。新建 Vue 项目中，本次 `create-vue` 刚生成且确认未修改的演示文件可按 `$vue-ts-project-template` 替换；再次执行时不得重复覆盖。
+- **幂等**：目标文件已存在则跳过并提示，绝不覆盖用户既有改动；`AGENTS.md` 仅允许 Step 9 中用户批准的局部调整，不按模板覆盖。新建 Vue 项目中，本次 `create-vue` 刚生成且确认未修改的演示文件可按 `$vue-ts-project-template` 替换；再次执行时不得重复覆盖。
 - **不臆造命令**：hooks 命令必须来自 rules 或 references，禁止编造工具名或参数。
-- **模板语言必须确认**：无论项目是否明显中文或英文，都必须先问用户选择 `zh-CN` 还是 `en`，不能默认。
-- **少打断**：除模板语言、技术栈检测不到、GitHub 开源状态不明但出现 GitHub 信号，以及 Step 6 的 hook 管理器冲突外，不逐项追问；API/接口契约需求不明时默认跳过并说明原因。
+- **语言方案必须确认**：确认单语或双语；双语同时确认主语言和文档范围。完整选择已在当前请求中给出时直接复用，不凭项目语境推断，也不默认生成全部译本。
+- **少打断**：将语言模式、主语言和双语范围合并询问。除语言方案缺项、可选 `AGENTS.md` 的范围／指令语言及具体方案确认、技术栈检测不到、GitHub 开源状态不明但出现 GitHub 信号，以及 Step 6 的 hook 管理器冲突外，不逐项追问；API/接口契约需求不明时默认跳过并说明原因。
 
 ## 技术栈分支速查
 

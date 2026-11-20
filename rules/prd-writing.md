@@ -77,7 +77,7 @@ paths:
 ## 文件存放
 
 - 命名：`feature-name.md`
-- 存放：`docs/prd/` 目录
+- 存放：默认 `docs/prd/`；多语言项目可按既有约定使用 `docs/<language>/prd/` 或语言后缀，对应版本保持需求范围和状态一致
 
 ## 反模式
 
@@ -92,7 +92,7 @@ paths:
 
 ## 模板来源
 
-项目初始化时使用 `skills/project-bootstrap/assets/templates/prd-template.md` 作为空白模板。本 rule 只定义 PRD 质量约束，不保存可复制模板正文。
+项目初始化时使用 `skills/project-bootstrap/assets/templates/<language>/prd-template.md` 作为空白模板。本 rule 只定义 PRD 质量约束，不保存可复制模板正文。
 
 ---
 

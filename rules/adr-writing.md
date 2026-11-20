@@ -71,7 +71,7 @@ rejected（仅用于记录"我们考虑过但没用"）
 ## 文件命名与存放
 
 - 命名：`adr-NNN-short-title.md`（编号三位，左补零）
-- 存放：`docs/adr/` 目录，随代码版本化
+- 存放：默认 `docs/adr/`，随代码版本化；多语言项目可按既有约定使用 `docs/<language>/adr/` 或语言后缀。对应译本共享 ADR 编号、状态与决策含义，不作为新决策单独编号
 
 ## 反模式
 
@@ -86,7 +86,7 @@ rejected（仅用于记录"我们考虑过但没用"）
 
 ## 模板来源
 
-项目初始化时使用 `skills/project-bootstrap/assets/templates/adr-template.md` 作为空白模板。本 rule 只定义 ADR 质量约束，不保存可复制模板正文。
+项目初始化时使用 `skills/project-bootstrap/assets/templates/<language>/adr-template.md` 作为空白模板。本 rule 只定义 ADR 质量约束，不保存可复制模板正文。
 
 ---
 
