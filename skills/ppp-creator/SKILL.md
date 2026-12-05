@@ -32,6 +32,14 @@ description: Create concise PPP (Progress, Plans, Problems) work status updates 
 4. 删除重复、情绪化或过细的过程描述。
 5. 信息不足时使用保守措辞，不虚构进展。
 
+## 可选元数据与引导输入
+
+- 默认仍使用现有简短模板，不强制收集姓名或添加元数据。
+- 用户要求带日期、作者、ISO 周次或 Emoji 的归档格式时，读取 [原 ppp-generator 格式与流程](references/ppp-generator/SKILL.original.md)，按需保留 Frontmatter、三段结构和引导输入方式。
+- 信息分散时可引导补充 Progress、Plans、Problems；已有完整信息时直接提取，不重复询问。
+- 日期、作者和周次只根据用户提供或已核实的信息填写；示例中的指标、处理状态和联系人不能当作事实，不能为了精简删掉有实际含义的不确定性。
+- 原生成器与 [PPP 指南](references/ppp-generator/references/ppp-guide.md) 保留为格式参考；事实准确性与信息不足时的处理遵循本 Skill。
+
 ## 输出要求
 
 - 默认输出中文 Markdown。
