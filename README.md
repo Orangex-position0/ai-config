@@ -59,7 +59,31 @@ Claude Code and Codex then receive runtime projections that link back to the sha
 
 `AGENTS.md` is the single source for shared agent instructions. The repository's `CLAUDE.md` only imports it for compatibility. The installer copies `AGENTS.md` directly to both `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, so global instructions do not depend on resolving an import. Detailed instructions live in [`docs/agent-instructions/`](docs/agent-instructions/): repository maintenance applies only to ai-config; task routing is loaded as needed. This directory is also installed under `~/.agents/docs/` and projected into both runtime homes to keep relative links accessible. Other repository docs are not exported.
 
+The installer also copies `codex-hooks.json` to `~/.codex/hooks.json` to register the RTK command hook. RTK must be installed separately and available on `PATH`. Existing `hooks.json` content is preserved if it differs; resolve that conflict before installing, or use `--force` only after reviewing the replacement.
+
 Pi can be configured to scan `~/.agents/skills` directly; the installer does not write into a Pi-specific home.
+
+### RTK integration
+
+Install RTK separately, then use its official initializer for each runtime:
+
+```bash
+# Preview before changing global configuration
+rtk init -g --codex --dry-run
+rtk init --agent pi --global --dry-run
+
+# Apply the reviewed changes
+rtk init -g --codex
+rtk init --agent pi --global
+```
+
+Codex initialization creates `~/.codex/RTK.md`, adds its reference to the global `AGENTS.md`, and registers the command hook if absent. Restart Codex afterward. Pi initialization installs the official `~/.pi/agent/extensions/rtk.ts`; use `/reload` in an existing Pi session or start a new one. The extension rewrites supported agent `bash` calls, not every shell command on the machine, and is not a permission guard.
+
+The ai-config installer owns its instruction-file projection, while RTK initialization adds a runtime-local reference. This addition can therefore appear as instruction drift or an install conflict: preserve and reconcile it rather than using `--force` to overwrite it. After an intentional instruction-file replacement, preview and rerun the Codex initializer to restore its reference. The installer does not manage `RTK.md` or the Pi extension; rerun the Pi initializer after an RTK upgrade to refresh the bundled extension.
+
+Verify in a new session by asking the agent to execute `git status --short` without an explicit `rtk` prefix, then inspect the executed command and `rtk gain --history`. Pi's initial tool-call display can show the original input before the extension mutates it. Codex hook input without a recognized permission mode deliberately passes through unchanged; an empty response from a hand-crafted probe is not proof of failure. If Codex reports `SQLITE_CANTOPEN`, history recording may be blocked by its sandbox even when rewriting works; review the initializer's optional tracking-directory access separately, without broadening sandbox permissions by default.
+
+Official versioned documentation: [Codex integration](https://github.com/rtk-ai/rtk/blob/v1.2.1/hooks/codex/README.md), [Pi integration](https://github.com/rtk-ai/rtk/blob/v1.2.1/hooks/pi/README.md).
 
 You can override the target directories with:
 

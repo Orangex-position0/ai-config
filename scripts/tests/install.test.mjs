@@ -71,6 +71,21 @@ for (const runner of runners) {
     succeeds(run(f, runner, 'check'));
   });
 
+  test(`${runner}: Codex RTK hook installs, checks drift and preserves existing hooks`, (t) => {
+    const f = fixture(t);
+    const source = path.join(f.root, 'codex-hooks.json');
+    const destination = path.join(f.env.CODEX_HOME, 'hooks.json');
+    const hooks = '{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"rtk hook codex"}]}]}}';
+    fs.writeFileSync(source, hooks);
+    succeeds(run(f, runner, 'install'));
+    assert.equal(fs.readFileSync(destination, 'utf8'), hooks);
+    succeeds(run(f, runner, 'check'));
+    fs.writeFileSync(destination, '{"hooks":{}}');
+    assert.equal(run(f, runner, 'check').status, 1);
+    assert.equal(run(f, runner, 'install').status, 1);
+    assert.equal(fs.readFileSync(destination, 'utf8'), '{"hooks":{}}');
+  });
+
   test(`${runner}: instruction docs are projected, checked and upgraded without owning other docs`, (t) => {
     const f = fixture(t);
     const relative = path.join('docs', 'agent-instructions');

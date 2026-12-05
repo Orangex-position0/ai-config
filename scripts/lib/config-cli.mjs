@@ -101,7 +101,7 @@ function validEntry(entry, homes) {
   }
   if (entry.kind === 'install-shared-unit') return unitPath(homes.agents, entry.destination);
   if (entry.kind === 'project-unit') return ['claude', 'codex'].some((label) => unitPath(homes[label], entry.destination));
-  return entry.kind === 'install-runtime-file' && (entry.destination === path.join(homes.claude, 'CLAUDE.md') || entry.destination === path.join(homes.codex, 'AGENTS.md'));
+  return entry.kind === 'install-runtime-file' && (entry.destination === path.join(homes.claude, 'CLAUDE.md') || entry.destination === path.join(homes.codex, 'AGENTS.md') || entry.destination === path.join(homes.codex, 'hooks.json'));
 }
 
 function legacyDestinations(homes) {
@@ -210,6 +210,12 @@ function resources(c) {
     const content = snapshot(source);
     if (content['.'].type !== 'file') throw new Error(`Runtime source must be a regular file: ${source}`);
     result.push({ kind: 'install-runtime-file', source, destination: path.join(c.homes[label], rel), snapshot: content });
+  }
+  const codexHooks = path.join(c.root, 'codex-hooks.json');
+  if (exists(codexHooks)) {
+    const content = snapshot(codexHooks);
+    if (content['.'].type !== 'file') throw new Error(`Runtime source must be a regular file: ${codexHooks}`);
+    result.push({ kind: 'install-runtime-file', source: codexHooks, destination: path.join(c.homes.codex, 'hooks.json'), snapshot: content });
   }
   if (!result.length) throw new Error('No installable resources found');
   return result;
