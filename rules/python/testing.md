@@ -5,7 +5,7 @@ paths:
 ---
 # Python Testing
 
-> This file extends [common/testing.md](../common/testing.md) with Python specific content.
+> This file extends [通用测试规范](../testing-standards.md) with Python specific content.
 
 ## Framework
 

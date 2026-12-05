@@ -4,7 +4,7 @@ paths:
 ---
 # Rust Patterns
 
-> This file extends [common/patterns.md](../common/patterns.md) with Rust-specific content.
+> This file provides Rust-specific pattern references. Adoption depends on the target project's needs and existing decisions.
 
 ## Repository Pattern with Traits
 

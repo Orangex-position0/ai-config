@@ -2,7 +2,7 @@
 
 ## Commit Messages
 
-- Follow [Conventional Commit 规范](../conventional-commit.md).
+- Follow [Conventional Commit 规范](./conventional-commit.md).
 - To disable co-author attribution on commits, set `"includeCoAuthoredBy": false` in `~/.claude/settings.json`. Claude Code appends `Co-Authored-By` by default; ECC does not ship this setting.
 
 ## Pull Request Workflow

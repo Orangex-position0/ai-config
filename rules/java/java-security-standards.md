@@ -242,4 +242,4 @@ public class GlobalExceptionHandler {
 - **Java 编码规范**：[java-coding-standards.md](./java-coding-standards.md) — 通用安全硬规则（禁止吞异常、保留 root cause）
 - **Java Optional 规范**：[java-optional-standards.md](./java-optional-standards.md)
 - **Java 项目工作流规则**：[java-workflow-standards.md](./java-workflow-standards.md) — 依赖安全扫描的工具链与 CI 节奏
-- **接口文档规范**：[api-documentation.md](./api-documentation.md) — 接口安全性说明
+- **接口文档规范**：[api-documentation.md](../api-documentation.md) — 接口安全性说明

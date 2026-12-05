@@ -5,7 +5,7 @@ paths:
 ---
 # Python Coding Style
 
-> This file extends [common/coding-style.md](../common/coding-style.md) with Python specific content.
+> This file provides Python-specific coding conventions. General conventions follow the target project's documented rules.
 
 ## Standards
 

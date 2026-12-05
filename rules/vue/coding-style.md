@@ -5,7 +5,7 @@ paths:
 
 # Vue Coding Style
 
-> This file extends [common/coding-style.md](../common/coding-style.md) with Vue specific content.
+> This file provides Vue-specific coding conventions. General conventions follow the target project's documented rules.
 
 ## SFC Structure
 

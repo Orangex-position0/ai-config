@@ -9,7 +9,7 @@ paths:
 ---
 # React Testing
 
-> This file extends [typescript/testing.md](../typescript/testing.md) and [common/testing.md](../common/testing.md) with React specific content.
+> This file extends [typescript/testing.md](../typescript/testing.md) and [通用测试规范](../testing-standards.md) with React specific content.
 
 ## Library Choice
 
@@ -183,7 +183,10 @@ Component test with RTL + JSDOM cannot:
 - Test browser-native animation, CSS transitions
 - Test cross-frame interactions (iframes, popups)
 
-For those, use Playwright Component Testing or end-to-end Playwright/Cypress runs. See [e2e-testing skill](../../skills/e2e-testing/SKILL.md).
+For those, use Playwright Component Testing or end-to-end Playwright/Cypress runs. Follow the target project's existing framework, configuration, and test commands. For implementation details, use the documentation matching that choice:
+
+- Component testing: [Playwright](https://playwright.dev/docs/test-components) or [Cypress](https://docs.cypress.io/app/component-testing/get-started).
+- End-to-end testing: [Playwright](https://playwright.dev/docs/writing-tests) or [Cypress](https://docs.cypress.io/app/end-to-end-testing/writing-your-first-end-to-end-test).
 
 ## Coverage Targets
 

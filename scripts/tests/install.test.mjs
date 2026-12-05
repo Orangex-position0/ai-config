@@ -53,6 +53,309 @@ function succeeds(result) {
   assert.equal(result.status, 0, result.stderr || result.stdout);
 }
 
+// 仅登记已审查的生成产物引用和示例，不排除整份文档。
+const nonSourceLinks = new Map([
+  ['skills/orange-ui-blueprint/assets/templates/flow.md', [
+    { link: '../design-spec.md', kind: 'generated-output', reason: '文档契约：flow 保存到 flows/<flow>.md，设计规范位于父目录' },
+    { link: '../progress.md', kind: 'generated-output', reason: '文档契约：确认记录位于输出项目的父目录' },
+  ]],
+  ['skills/tech-blog-coach/article-template.md', [
+    { link: 'image-name.png', kind: 'example', reason: '文章模板的配图文件名占位符' },
+  ]],
+  ['skills/project-agents-md/SKILL.md', [
+    { link: 'docs/api-conventions.md', kind: 'example', reason: '渐进披露章节中的目标项目引用写法示例' },
+  ]],
+  ['skills/rule-creator/SKILL.md', [
+    { link: 'rules/xxx.md', kind: 'example', reason: '迁移方式章节明确标记的规则引用示例' },
+  ]],
+]);
+
+// 来源及本地映射依据官方 Skill 的说明；只解析明确登记的原文链接。
+const upstreamGuides = new Map([
+  ['skills/gpui-kit/references/coding-guides.md', {
+    sourceUrl: 'https://gpui-kit.com/docs/coding-guides.md',
+    links: [
+      { link: './design-guides.md', kind: 'upstream-local', target: '../../gpui-kit-design-guides/references/design-guides.md' },
+      { link: './design-guides.md#interface-language', kind: 'upstream-local', target: '../../gpui-kit-design-guides/references/design-guides.md', heading: '## Interface language' },
+      { link: './getting-started.md', kind: 'upstream-external' },
+    ],
+  }],
+  ['skills/gpui-kit-design-guides/references/design-guides.md', {
+    sourceUrl: 'https://gpui-kit.com/docs/design-guides.md',
+    links: [
+      { link: './coding-guides.md', kind: 'upstream-local', target: '../../gpui-kit/references/coding-guides.md' },
+      { link: './style', kind: 'upstream-external' },
+      { link: './action', kind: 'upstream-external' },
+      { link: './keybinding', kind: 'upstream-external' },
+    ],
+  }],
+]);
+
+// 只把已审查的 Related/Skills 列表项视为可选能力，不泛化到必需流程。
+const optionalSkillLinks = new Map([
+  ['skills/react-patterns/SKILL.md', [{ link: '../angular-developer/SKILL.md', kind: 'optional-skill', section: 'Related' }]],
+  ['skills/react-performance/SKILL.md', [{ link: '../nextjs-turbopack/SKILL.md', kind: 'optional-skill', section: 'Related' }]],
+  ['skills/react-testing/SKILL.md', [{ link: '../tdd-workflow/SKILL.md', kind: 'optional-skill', section: 'Related' }]],
+]);
+
+// 只记录审查时定位到的固定上游源码，不把它当成本地可用或版本匹配的证明。
+const upstreamSourceLinks = new Map([
+  ['skills/gpui-kit/references/usage.md', [{
+    link: '../../../examples/ai_recipes/src/bootstrap.rs',
+    kind: 'upstream-source',
+    section: 'Overlay Layers (Dialogs, Sheets, Notifications)',
+    resolved: 'https://github.com/longbridge/gpui-kit/blob/6d7004f557d7da932992768f784b07ae97411fed/examples/ai_recipes/src/bootstrap.rs',
+    sha256: '9fcac7fc71c2bcbed9ea0cb501dbfe3e98c09a688a90a9cf56c3112820e09ec1',
+    evidence: 'fetched-at-review',
+    sourceVersion: 'unconfirmed',
+    compiled: false,
+  }]],
+]);
+
+// 检查文件可达性；忽略代码示例、远程 URL 和标题锚点。
+function markdownLinkFailures(source, resourcePath = path.relative(path.dirname(scripts), source), classified = []) {
+  if (fs.statSync(source).isDirectory()) {
+    return fs.readdirSync(source).flatMap((name) => markdownLinkFailures(path.join(source, name), path.join(resourcePath, name), classified));
+  }
+  if (!source.endsWith('.md')) return [];
+  let fence;
+  const prose = fs.readFileSync(source, 'utf8').split('\n').map((line) => {
+    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (marker) {
+      if (!fence) fence = marker[1];
+      else if (marker[1][0] === fence[0] && marker[1].length >= fence.length) fence = undefined;
+      return '';
+    }
+    return fence ? '' : line;
+  }).join('\n').replace(/<!--[^]*?-->/g, '').replace(/(`+)[^]*?\1/g, '');
+  const definitions = /^ {0,3}\[([^\]\n]+)\]:\s*(<[^>\n]+>|\S+)(?:\s+["'(].*)?$/gm;
+  const body = prose.replace(definitions, '');
+  const links = [
+    ...prose.matchAll(/!?\[[^\]\n]*\]\(\s*(<[^>\n]+>|(?:[^\s()\\]|\\.|\([^()]*\))+)(?:\s+["'][^\n]*?["'])?\s*\)/g),
+    ...Array.from(prose.matchAll(definitions))
+      .filter((match) => body.toLowerCase().includes(`[${match[1].toLowerCase()}]`))
+      .map((match) => [match[0], match[2]]),
+  ];
+  const identity = resourcePath.split(path.sep).join('/');
+  const guide = upstreamGuides.get(identity);
+  const entries = [...(nonSourceLinks.get(identity) ?? []), ...(guide?.links ?? []), ...(optionalSkillLinks.get(identity) ?? []), ...(upstreamSourceLinks.get(identity) ?? [])];
+  const seen = new Set();
+  const failures = links.flatMap((match) => {
+    const link = match[1].replace(/^<|>$/g, '').replace(/\\([\\() ])/g, '$1');
+    const entry = entries.find((candidate) => candidate.link === link);
+    if (entry) {
+      seen.add(link);
+      if (entry.kind === 'upstream-source') {
+        const section = typeof match.index === 'number'
+          ? [...prose.slice(0, match.index).matchAll(/^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$/gm)].at(-1)?.[1]
+          : undefined;
+        if (section !== entry.section) {
+          classified.push({ source, resourcePath, ...entry, status: 'requires-review' });
+          return [`Invalid upstream-source context: ${source} → ${link} (expected ${entry.section})`];
+        }
+        classified.push({ source, resourcePath, ...entry, status: 'upstream-version-unconfirmed' });
+        return [];
+      }
+      if (entry.kind === 'optional-skill') {
+        const index = match.index;
+        const section = typeof index === 'number'
+          ? [...prose.slice(0, index).matchAll(/^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$/gm)].at(-1)?.[1]
+          : undefined;
+        const listPrefix = typeof index === 'number' ? prose.slice(prose.lastIndexOf('\n', index) + 1, index) : '';
+        if (section !== entry.section || !/^- Skills:\s/.test(listPrefix)) {
+          classified.push({ source, resourcePath, ...entry, status: 'requires-review' });
+          return [`Invalid optional-link context: ${source} → ${link} (expected Related/Skills list)`];
+        }
+        const target = path.resolve(path.dirname(source), link);
+        const exists = fs.existsSync(target);
+        const valid = exists && fs.statSync(target).isFile();
+        const status = valid ? 'verified-optional' : exists ? 'invalid-optional-target' : 'unavailable-optional';
+        classified.push({ source, resourcePath, ...entry, resolved: target, status });
+        return exists && !valid ? [`${source} → ${link} → ${target} (optional target is not a file)`] : [];
+      }
+      if (entry.kind === 'upstream-external') {
+        classified.push({ source, resourcePath, ...entry, resolved: new URL(link, guide.sourceUrl).href, status: 'unverified-external' });
+        return [];
+      }
+      if (entry.kind === 'upstream-local') {
+        const target = path.resolve(path.dirname(source), entry.target);
+        const reachable = fs.existsSync(target) && fs.statSync(target).isFile();
+        const headingFound = reachable && (!entry.heading || fs.readFileSync(target, 'utf8').split(/\r?\n/).includes(entry.heading));
+        classified.push({ source, resourcePath, ...entry, resolved: target, status: headingFound ? 'verified-local' : 'failed-local' });
+        return headingFound ? [] : [`${source} → ${link} → ${target}${reachable ? ' (missing mapped heading)' : ''}`];
+      }
+      classified.push({ source, resourcePath, ...entry });
+      return [];
+    }
+    if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(link)) return [];
+    const file = link.split(/[?#]/, 1)[0];
+    if (!file) return [];
+    let target;
+    try { target = path.resolve(path.dirname(source), decodeURIComponent(file)); }
+    catch { return [`${source} → ${link} → invalid URL encoding`]; }
+    return fs.existsSync(target) ? [] : [`${source} → ${link} → ${target}`];
+  });
+  for (const entry of entries) {
+    if (!seen.has(entry.link)) failures.push(`Stale link classification: ${source} → ${entry.link}`);
+  }
+  return failures;
+}
+
+test('classified links remain scoped, visible and checked for stale registrations', (t) => {
+  const f = fixture(t);
+  const source = path.join(f.root, 'examples.md');
+  for (const [relative, entries] of nonSourceLinks) {
+    // 原始资源必须仍存在并包含登记项；迁移或删除不能留下无效登记。
+    assert.ok(fs.existsSync(path.join(path.dirname(scripts), relative)), relative);
+    fs.writeFileSync(source, entries.map((entry) => `[example](${entry.link})`).join('\n') + '\n[broken](new-broken.md)');
+    const classified = [];
+    const failures = markdownLinkFailures(source, relative, classified);
+    assert.equal(failures.length, 1, failures.join('\n'));
+    assert.ok(failures[0].includes(' → new-broken.md → '));
+    assert.deepEqual(classified.map(({ link, kind }) => ({ link, kind })), entries.map(({ link, kind }) => ({ link, kind })));
+    assert.ok(markdownLinkFailures(source, 'unregistered.md').length > failures.length);
+    fs.writeFileSync(source, 'No examples remain.');
+    assert.equal(markdownLinkFailures(source, relative).length, entries.length);
+    assert.ok(markdownLinkFailures(source, relative).every((line) => line.startsWith('Stale link classification:')));
+  }
+});
+
+test('optional skills report availability without hiding required links or stale entries', (t) => {
+  const f = fixture(t);
+  for (const [relative, [entry]] of optionalSkillLinks) {
+    assert.ok(fs.existsSync(path.join(path.dirname(scripts), relative)), relative);
+    const source = path.join(f.root, relative);
+    fs.mkdirSync(path.dirname(source), { recursive: true });
+    const related = `## Related\n- Skills: [optional](${entry.link})\n`;
+    fs.writeFileSync(source, related);
+    const classified = [];
+    assert.deepEqual(markdownLinkFailures(source, relative, classified), []);
+    assert.equal(classified[0].status, 'unavailable-optional');
+    assert.equal(markdownLinkFailures(source, 'unregistered.md').length, 1);
+    fs.appendFileSync(source, '[required](./missing-required.md)\n');
+    assert.ok(markdownLinkFailures(source, relative).some((line) => line.includes(' → ./missing-required.md → ')));
+    for (const text of [
+      related.replace('## Related', '## Required'),
+      related.replace('- Skills:', 'Must read:'),
+      related.replace('- Skills:', '### Required\n- Skills:'),
+      related + `\n## Required\n- Skills: [required](${entry.link})\n`,
+    ]) {
+      fs.writeFileSync(source, text);
+      assert.ok(markdownLinkFailures(source, relative).some((line) => line.startsWith('Invalid optional-link context:')));
+    }
+    fs.writeFileSync(source, '## Related\nNo optional links.');
+    assert.ok(markdownLinkFailures(source, relative).some((line) => line.startsWith('Stale link classification:')));
+    fs.writeFileSync(source, related);
+    const target = path.resolve(path.dirname(source), entry.link);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, '# Test skill\n');
+    const available = [];
+    assert.deepEqual(markdownLinkFailures(source, relative, available), []);
+    assert.equal(available[0].status, 'verified-optional');
+    fs.unlinkSync(target);
+    fs.mkdirSync(target);
+    const invalid = [];
+    assert.ok(markdownLinkFailures(source, relative, invalid).some((line) => line.includes('optional target is not a file')));
+    assert.equal(invalid[0].status, 'invalid-optional-target');
+  }
+});
+
+test('upstream source references remain scoped and retain version and compilation warnings', (t) => {
+  const f = fixture(t);
+  const [relative, [entry]] = [...upstreamSourceLinks][0];
+  const source = path.join(f.root, relative);
+  fs.mkdirSync(path.dirname(source), { recursive: true });
+  fs.copyFileSync(path.join(path.dirname(scripts), relative), source);
+  // usage 的其他本地链接仍须有效，复制真实配套文档而非制造占位目标。
+  for (const name of ['recipes.md', 'conventions.md']) {
+    fs.copyFileSync(path.join(path.dirname(scripts), path.dirname(relative), name), path.join(path.dirname(source), name));
+  }
+  const original = fs.readFileSync(source, 'utf8');
+  const classified = [];
+  assert.deepEqual(markdownLinkFailures(source, relative, classified), []);
+  assert.equal(classified.length, 1);
+  assert.equal(classified[0].resolved, entry.resolved);
+  assert.equal(classified[0].status, 'upstream-version-unconfirmed');
+  assert.equal(classified[0].evidence, 'fetched-at-review');
+  assert.equal(classified[0].sourceVersion, 'unconfirmed');
+  assert.equal(classified[0].compiled, false);
+  assert.match(classified[0].sha256, /^[a-f0-9]{64}$/);
+  assert.ok(markdownLinkFailures(source, 'unregistered.md').some((line) => line.includes(` → ${entry.link} → `)));
+  fs.appendFileSync(source, '\n[unknown](./unknown-source.rs)\n');
+  assert.ok(markdownLinkFailures(source, relative).some((line) => line.includes(' → ./unknown-source.rs → ')));
+  fs.writeFileSync(source, original.replace(entry.link, './changed-source.rs'));
+  assert.ok(markdownLinkFailures(source, relative).some((line) => line.startsWith('Stale link classification:')));
+  fs.writeFileSync(source, original.replace(`## ${entry.section}`, '## Changed section'));
+  assert.ok(markdownLinkFailures(source, relative).some((line) => line.startsWith('Invalid upstream-source context:')));
+});
+
+test('upstream guide links preserve originals and validate only explicit mappings', (t) => {
+  const f = fixture(t);
+  const files = [...upstreamGuides.keys()];
+  for (const relative of files) {
+    const destination = path.join(f.root, relative);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(path.dirname(scripts), relative), destination);
+  }
+  const classified = [];
+  for (const relative of files) assert.deepEqual(markdownLinkFailures(path.join(f.root, relative), relative, classified), []);
+  assert.equal(classified.filter((entry) => entry.status === 'verified-local').length, 3);
+  assert.deepEqual(classified.filter((entry) => entry.kind === 'upstream-external').map(({ resolved, status }) => ({ resolved, status })), [
+    { resolved: 'https://gpui-kit.com/docs/getting-started.md', status: 'unverified-external' },
+    { resolved: 'https://gpui-kit.com/docs/style', status: 'unverified-external' },
+    { resolved: 'https://gpui-kit.com/docs/action', status: 'unverified-external' },
+    { resolved: 'https://gpui-kit.com/docs/keybinding', status: 'unverified-external' },
+  ]);
+  const coding = path.join(f.root, files[0]);
+  const design = path.join(f.root, files[1]);
+  const original = fs.readFileSync(coding, 'utf8');
+  assert.ok(markdownLinkFailures(coding, 'unregistered.md').length > 0);
+  fs.appendFileSync(coding, '\n[unknown](./unknown-guide.md)\n');
+  assert.ok(markdownLinkFailures(coding, files[0]).some((line) => line.includes(' → ./unknown-guide.md → ')));
+  fs.writeFileSync(coding, original.replace('./getting-started.md', './changed-guide.md'));
+  assert.ok(markdownLinkFailures(coding, files[0]).some((line) => line.startsWith('Stale link classification:')));
+  fs.writeFileSync(coding, original);
+  const originalDesign = fs.readFileSync(design, 'utf8');
+  fs.writeFileSync(design, originalDesign.replace('## Interface language', '## Renamed section'));
+  assert.ok(markdownLinkFailures(coding, files[0]).some((line) => line.includes('missing mapped heading')));
+  fs.unlinkSync(design);
+  assert.equal(markdownLinkFailures(coding, files[0]).length, 2);
+});
+
+test('flow template links resolve at the documented generated output location', (t) => {
+  const f = fixture(t);
+  const templates = path.join(path.dirname(scripts), 'skills/orange-ui-blueprint/assets/templates');
+  const output = path.join(f.base, 'project/docs/ui/example');
+  fs.mkdirSync(path.join(output, 'flows'), { recursive: true });
+  for (const name of ['design-spec.md', 'progress.md']) fs.copyFileSync(path.join(templates, name), path.join(output, name));
+  const flow = path.join(output, 'flows/example.md');
+  fs.copyFileSync(path.join(templates, 'flow.md'), flow);
+  // 在生成位置不套用源码分类，真实检查相对链接。
+  assert.deepEqual(markdownLinkFailures(flow, 'flows/example.md'), []);
+  fs.unlinkSync(path.join(output, 'progress.md'));
+  const failures = markdownLinkFailures(flow, 'flows/example.md');
+  assert.equal(failures.length, 1);
+  assert.ok(failures[0].includes(' → ../progress.md → '));
+});
+
+test('Markdown links detect renames and ignore code, URLs and anchors', (t) => {
+  const f = fixture(t);
+  const source = path.join(f.root, 'rules', 'links.md');
+  fs.writeFileSync(path.join(f.root, 'rules', 'a (b).md'), 'target');
+  fs.writeFileSync(source, [
+    '[existing](./rule.md)', '[encoded](./a%20%28b%29.md#heading)', '[angle](<./a (b).md>)',
+    '[remote](https://example.com/no.md)', '[anchor](#heading)',
+    '`[code](missing-code.md)`', '```md', '[example](missing-example.md)', '```',
+    '<!-- [comment](missing-comment.md) -->', '[ref]', '[ref]: ./rule.md',
+    '[missing](./gone.md)', '[label][missing-ref]', '[missing-ref]: ./gone-ref.md',
+    '[not-a-link]: This is ordinary prose.',
+  ].join('\n'));
+  assert.equal(markdownLinkFailures(source).length, 2);
+  assert.ok(markdownLinkFailures(source).some((line) => line.includes(' → ./gone.md → ')));
+  fs.renameSync(path.join(f.root, 'rules', 'rule.md'), path.join(f.root, 'rules', 'renamed.md'));
+  assert.equal(markdownLinkFailures(source).length, 4);
+});
+
 for (const runner of runners) {
   test(`${runner}: fresh install, check and unchanged reinstall`, (t) => {
     const f = fixture(t);
@@ -121,32 +424,34 @@ for (const runner of runners) {
     succeeds(run(f, runner, 'check'));
   });
 
-  test(`${runner}: actual instruction links resolve in the repository and installed runtime homes`, (t) => {
+  test(`${runner}: distributed Markdown links resolve in repository and isolated runtime homes`, (t) => {
     const f = fixture(t);
     const repo = path.dirname(scripts);
-    const files = ['AGENTS.md', 'docs/agent-instructions/repository-maintenance.md', 'docs/agent-instructions/task-routing.md'];
-    for (const relative of files) {
-      const source = path.join(repo, relative);
-      fs.mkdirSync(path.dirname(path.join(f.root, relative)), { recursive: true });
-      fs.copyFileSync(source, path.join(f.root, relative));
-      for (const [, link] of fs.readFileSync(source, 'utf8').matchAll(/\]\(([^)]+)\)/g)) {
-        const target = path.resolve(path.dirname(source), link);
-        assert.ok(fs.statSync(target).isFile(), `Missing instruction target: ${target}`);
-        const destination = path.join(f.root, path.relative(repo, target));
-        fs.mkdirSync(path.dirname(destination), { recursive: true });
-        fs.copyFileSync(target, destination);
-      }
+    // 由真实安装计划确定范围，不给缺失目标制造占位文件。
+    const preview = spawnSync(process.execPath, [path.join(scripts, 'lib', 'config-cli.mjs'), 'install', '--dry-run', '--json'], { env: f.env, encoding: 'utf8' });
+    succeeds(preview);
+    const resources = JSON.parse(preview.stdout).operations.filter((op) =>
+      op.kind === 'install-shared-unit' || op.kind === 'install-runtime-file');
+    const failures = [];
+    const classified = [];
+    for (const op of resources) {
+      const destination = path.join(f.root, path.relative(repo, op.source));
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      fs.cpSync(op.source, destination, { recursive: true });
+      failures.push(...markdownLinkFailures(op.source, path.relative(repo, op.source), classified));
     }
     succeeds(run(f, runner, 'install'));
-    for (const home of [f.env.CLAUDE_HOME, f.env.CODEX_HOME]) {
-      for (const relative of files) {
-        const installed = path.join(home, relative === 'AGENTS.md' && home === f.env.CLAUDE_HOME ? 'CLAUDE.md' : relative);
-        for (const [, link] of fs.readFileSync(installed, 'utf8').matchAll(/\]\(([^)]+)\)/g)) {
-          assert.ok(fs.statSync(path.resolve(path.dirname(installed), link)).isFile(), `Unreachable installed link: ${link}`);
-        }
+    for (const home of [f.env.AGENTS_HOME, f.env.CLAUDE_HOME, f.env.CODEX_HOME]) {
+      for (const op of resources.filter((entry) => entry.kind === 'install-shared-unit')) {
+        failures.push(...markdownLinkFailures(path.join(home, path.relative(f.env.AGENTS_HOME, op.destination)), path.relative(repo, op.source), classified));
+      }
+      if (home !== f.env.AGENTS_HOME) {
+        failures.push(...markdownLinkFailures(path.join(home, home === f.env.CLAUDE_HOME ? 'CLAUDE.md' : 'AGENTS.md')));
       }
     }
     succeeds(run(f, runner, 'check'));
+    t.diagnostic(`Classified links: ${classified.length} occurrences; ${JSON.stringify(classified.map(({ resourcePath, link, kind, resolved, status, sha256, evidence, sourceVersion, compiled }) => ({ source: resourcePath, link, kind, resolved, status, sha256, evidence, sourceVersion, compiled })))}`);
+    assert.equal(failures.length, 0, `Broken local Markdown links (source → link → target):\n${failures.join('\n')}`);
   });
 
   test(`${runner}: managed extra files block dry-run and execution without deletion`, (t) => {

@@ -8,7 +8,7 @@ paths:
 # 通用测试规范 (Language-Agnostic Testing Standards)
 
 > 语言无关的顶层测试规范，适用于 Java / Rust / Go / Python / JavaScript 等所有项目。
-> 框架/语言特定的测试实践见对应的细化文档（如 [Spring Boot 测试规范](./spring-boot-testing-standards.md)）。
+> 框架/语言特定的测试实践见对应的细化文档（如 [Spring Boot 测试规范](./java/spring-boot-testing-standards.md)）。
 
 ---
 
@@ -158,4 +158,4 @@ paths:
 - **Property-Based Testing 规范**：详见 [property-based-testing.md](./property-based-testing.md)，分级强制的 PBT 适用场景、框架选型与防漂移硬规则
 - **性能基准测试规范**：详见 [performance-benchmark.md](./performance-benchmark.md)，分级强制的 benchmark 适用场景、框架选型、回归判定与防漂移硬规则
 - **Rust TDD 详细规范**：详见 [tdd-rust.md](./tdd-rust.md)，Rust 特有的 `todo!()` 占位法、Property/Compile Test、AI 陷阱清单
-- **Spring Boot 测试规范**：详见 [spring-boot-testing-standards.md](./spring-boot-testing-standards.md)，Spring Boot 项目的测试注解、切片策略和 Testcontainers 实践
+- **Spring Boot 测试规范**：详见 [spring-boot-testing-standards.md](./java/spring-boot-testing-standards.md)，Spring Boot 项目的测试注解、切片策略和 Testcontainers 实践

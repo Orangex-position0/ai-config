@@ -6,7 +6,7 @@ paths:
 
 # Spring Boot 测试规范
 
-> 基于 [通用测试规范](./testing-standards.md)，为 Spring Boot 2.x+ / 3.x+ 项目提供细粒度测试指导。
+> 基于 [通用测试规范](../testing-standards.md)，为 Spring Boot 2.x+ / 3.x+ 项目提供细粒度测试指导。
 > 测试框架：JUnit 5 + Mockito + AssertJ。
 
 ---
@@ -173,6 +173,6 @@ spring.datasource.url=jdbc:mysql://localhost:3306/test  // 依赖开发机本地
 
 ## 9. 相关文档
 
-- **通用测试规范**：[testing-standards.md](./testing-standards.md)
-- **Property-Based Testing 规范**：[property-based-testing.md](./property-based-testing.md) —— Java 用 jqwik；强制档场景（序列化 / 解析 / 算法 / 状态机）必须写 PBT
-- **TDD 开发流程**：[tdd-development-flow.md](./tdd-development-flow.md)
+- **通用测试规范**：[testing-standards.md](../testing-standards.md)
+- **Property-Based Testing 规范**：[property-based-testing.md](../property-based-testing.md) —— Java 用 jqwik；强制档场景（序列化 / 解析 / 算法 / 状态机）必须写 PBT
+- **TDD 开发流程**：[tdd-development-flow.md](../tdd-development-flow.md)

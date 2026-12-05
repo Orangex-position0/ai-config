@@ -7,7 +7,7 @@ paths:
 ---
 # TypeScript/JavaScript Patterns
 
-> This file extends [common/patterns.md](../common/patterns.md) with TypeScript/JavaScript specific content.
+> This file provides TypeScript/JavaScript-specific pattern references. Adoption depends on the target project's needs and existing decisions.
 
 ## API Response Format
 

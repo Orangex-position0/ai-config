@@ -7,7 +7,7 @@ paths:
 # Rust TDD 测试驱动开发规范
 
 > 全局 TDD 流程见 [TDD 开发流程](./tdd-development-flow.md)，通用测试规范见 [测试规范](./testing-standards.md)。
-> 本文只描述 Rust 特有的 TDD 实践；Rust 基础约定见 [Rust 编码规范](./rust-conventions.md)、[Rust 错误处理](./rust-error-handling.md)、[Rust 工作流](./rust-workflow-standards.md)。
+> 本文只描述 Rust 特有的 TDD 实践；Rust 基础约定见 [Rust 编码规范](./rust/rust-conventions.md)、[Rust 错误处理](./rust/rust-error-handling.md)、[Rust 工作流](./rust/rust-workflow-standards.md)。
 
 ---
 
@@ -134,7 +134,7 @@ fn invalid_lifetime_should_fail_to_compile() {
 | 陷阱 | 后果 | 正确做法 |
 |------|------|---------|
 | 滥用 `.clone()` 绕过所有权 | 性能损失、掩盖设计缺陷 | 先想清楚所有权，必要时重构数据流 |
-| 滥用 `.unwrap()` / `.expect()` | 生产代码 panic | 见 [Rust 错误处理](./rust-error-handling.md)，用 `?` 或 `unwrap_or*` |
+| 滥用 `.unwrap()` / `.expect()` | 生产代码 panic | 见 [Rust 错误处理](./rust/rust-error-handling.md)，用 `?` 或 `unwrap_or*` |
 | 「能编译但设计不合理」的生命周期 | 难维护、难扩展 | 重新审视数据归属，避免过长的生命周期参数 |
 | 用 `Box` / `Arc` 强行规避借用检查 | 引入不必要的堆分配、隐藏所有权问题 | 重构为清晰的所有权关系 |
 
@@ -154,9 +154,9 @@ fn invalid_lifetime_should_fail_to_compile() {
 
 - **全局 TDD 流程**：[tdd-development-flow.md](./tdd-development-flow.md)
 - **通用测试规范**：[testing-standards.md](./testing-standards.md)
-- **Rust 编码规范**：[rust-conventions.md](./rust-conventions.md)
-- **Rust 错误处理**：[rust-error-handling.md](./rust-error-handling.md)
-- **Rust 工作流**：[rust-workflow-standards.md](./rust-workflow-standards.md)
+- **Rust 编码规范**：[rust-conventions.md](./rust/rust-conventions.md)
+- **Rust 错误处理**：[rust-error-handling.md](./rust/rust-error-handling.md)
+- **Rust 工作流**：[rust-workflow-standards.md](./rust/rust-workflow-standards.md)
 
 ---
 

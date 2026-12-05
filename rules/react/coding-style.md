@@ -9,7 +9,7 @@ paths:
 ---
 # React Coding Style
 
-> This file extends [typescript/coding-style.md](../typescript/coding-style.md) and [common/coding-style.md](../common/coding-style.md) with React specific content.
+> This file extends [typescript/coding-style.md](../typescript/coding-style.md) with React specific content.
 
 ## File Extensions
 
@@ -79,7 +79,7 @@ return <h1>{user.isAdmin ? "Welcome, admin" : `Hello ${user.name}`}</h1>;
 
 ## Hooks Discipline
 
-See [hooks.md](./hooks.md) for the full ruleset. Style highlights:
+For more Hooks practices, see [react-patterns: Hooks Discipline](../../skills/react-patterns/SKILL.md#hooks-discipline). Style highlights:
 
 - Custom hooks must start with `use` — enforced by `eslint-plugin-react-hooks`
 - Group all hook calls at the top of the component, before any conditional logic

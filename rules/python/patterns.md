@@ -5,7 +5,7 @@ paths:
 ---
 # Python Patterns
 
-> This file extends [common/patterns.md](../common/patterns.md) with Python specific content.
+> This file provides Python-specific pattern references. Adoption depends on the target project's needs and existing decisions.
 
 ## Protocol (Duck Typing)
 

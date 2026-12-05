@@ -180,7 +180,7 @@ CHANGELOG.zh-CN.md ← 中文
 
 ## 8. 相关文档
 
-- **Conventional Commit**：[conventional-commit.md](./conventional-commit.md) — commit message 规范
+- **Conventional Commit**：[conventional-commit.md](./common/conventional-commit.md) — commit message 规范
 - **Semantic Versioning**：https://semver.org/lang/zh-CN/
 - **Keep a Changelog**：https://keepachangelog.com/zh-CN/
 

@@ -5,7 +5,7 @@ paths:
 
 # Vue Testing
 
-> This file extends [common/testing.md](../common/testing.md) with Vue specific content.
+> This file extends [通用测试规范](../testing-standards.md) with Vue specific content.
 
 ## Stack
 

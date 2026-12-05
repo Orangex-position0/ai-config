@@ -5,7 +5,7 @@ paths:
 
 # Vue Patterns
 
-> This file extends [common/patterns.md](../common/patterns.md) with Vue specific content.
+> This file provides Vue-specific pattern references. Adoption depends on the target project's needs and existing decisions.
 
 ## Composables
 

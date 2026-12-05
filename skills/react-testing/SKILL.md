@@ -271,7 +271,10 @@ JSDOM (used by Vitest/Jest) cannot:
 - Handle iframes, popups, downloads, cross-origin flows
 - Run real network in a controlled environment with full DevTools support
 
-For any of those, use Playwright Component Testing (component test in real browser) or full E2E. See [e2e-testing skill](../e2e-testing/SKILL.md).
+For any of those, use Playwright Component Testing (component test in real browser) or full E2E. Follow the target project's existing framework, configuration, and test commands. For implementation details, use the documentation matching that choice:
+
+- Component testing: [Playwright](https://playwright.dev/docs/test-components) or [Cypress](https://docs.cypress.io/app/component-testing/get-started).
+- End-to-end testing: [Playwright](https://playwright.dev/docs/writing-tests) or [Cypress](https://docs.cypress.io/app/end-to-end-testing/writing-your-first-end-to-end-test).
 
 Decision boundary:
 
@@ -356,7 +359,8 @@ CI=true vitest run --coverage
 ## Related
 
 - Rules: [rules/react/testing.md](../../rules/react/testing.md)
-- Skills: [react-patterns](../react-patterns/SKILL.md), [accessibility](../accessibility/SKILL.md), [e2e-testing](../e2e-testing/SKILL.md), [tdd-workflow](../tdd-workflow/SKILL.md)
+- Skills: [react-patterns](../react-patterns/SKILL.md), [accessibility](../accessibility/SKILL.md), [tdd-workflow](../tdd-workflow/SKILL.md)
+- Browser testing documentation: see "When to Reach for Playwright / Cypress" above for the decision boundary and official documentation.
 - Agents: `react-reviewer` (reviews test quality during code review), `tdd-guide` (enforces TDD process)
 - Commands: `/react-test`, `/react-review`
 

@@ -4,7 +4,7 @@ paths:
 ---
 # Rust Testing
 
-> This file extends [common/testing.md](../common/testing.md) with Rust-specific content.
+> This file extends [通用测试规范](../testing-standards.md) with Rust-specific content.
 
 ## Test Framework
 

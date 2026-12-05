@@ -7,7 +7,7 @@ paths:
 ---
 # TypeScript/JavaScript Coding Style
 
-> This file extends [common/coding-style.md](../common/coding-style.md) with TypeScript/JavaScript specific content.
+> This file provides TypeScript/JavaScript-specific coding conventions. General conventions follow the target project's documented rules.
 
 ## Types and Interfaces
 

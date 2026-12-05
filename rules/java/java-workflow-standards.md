@@ -10,7 +10,7 @@ paths:
 
 > 本规范聚焦**本地开发与提交工作流**：工具链选型、命令节奏、Git Hooks 配置。
 > CI/CD、发布、回滚、数据库迁移流程另行规范（待建）。
-> 编码规范见 [Java 编码规范](./java-coding-standards.md)；commit 规范见 [Conventional Commit](./conventional-commit.md)；测试节奏见 [TDD 开发流程](./tdd-development-flow.md)。
+> 编码规范见 [Java 编码规范](./java-coding-standards.md)；commit 规范见 [Conventional Commit](../common/conventional-commit.md)；测试节奏见 [TDD 开发流程](../tdd-development-flow.md)。
 
 ---
 
@@ -131,9 +131,9 @@ Gradle 项目把 `./mvnw -q xxx` 换成 `./gradlew -q xxx` 即可。
 - **Java 编码规范**：[java-coding-standards.md](./java-coding-standards.md) — HARD RULE + DESIGN RULE
 - **Java Optional 规范**：[java-optional-standards.md](./java-optional-standards.md)
 - **Spring Boot 测试规范**：[spring-boot-testing-standards.md](./spring-boot-testing-standards.md)
-- **通用测试规范**：[testing-standards.md](./testing-standards.md)
-- **TDD 开发流程**：[tdd-development-flow.md](./tdd-development-flow.md)
-- **Conventional Commit**：[conventional-commit.md](./conventional-commit.md)
+- **通用测试规范**：[testing-standards.md](../testing-standards.md)
+- **TDD 开发流程**：[tdd-development-flow.md](../tdd-development-flow.md)
+- **Conventional Commit**：[conventional-commit.md](../common/conventional-commit.md)
 
 ---
 

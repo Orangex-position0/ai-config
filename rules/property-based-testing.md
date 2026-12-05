@@ -208,4 +208,4 @@ proptest! {
 - **通用测试规范**：[testing-standards.md](./testing-standards.md) —— 测试分层、命名、AAA、Mock、参数化
 - **TDD 开发流程**：[tdd-development-flow.md](./tdd-development-flow.md) —— Red-Green-Refactor 节奏与场景策略
 - **Rust TDD**：[tdd-rust.md](./tdd-rust.md) —— Rust 特有的 PBT 与 Compile Test 实践
-- **Spring Boot 测试**：[spring-boot-testing-standards.md](./spring-boot-testing-standards.md) —— Spring 切片测试策略
+- **Spring Boot 测试**：[spring-boot-testing-standards.md](./java/spring-boot-testing-standards.md) —— Spring 切片测试策略

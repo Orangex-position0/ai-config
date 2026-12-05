@@ -190,4 +190,4 @@ Agent 在每个阶段转换时，必须：
 
 - **通用测试规范**：[testing-standards.md](./testing-standards.md) — 测试分层、命名、AAA、Mock、参数化
 - **Rust TDD 详细规范**：[tdd-rust.md](./tdd-rust.md) — Rust 特有的 `todo!()` 占位法、Property/Compile Test、AI 陷阱清单
-- **Spring Boot 测试详细规范**：[spring-boot-testing-standards.md](./spring-boot-testing-standards.md) — Spring Boot 测试注解、切片策略、Testcontainers
+- **Spring Boot 测试详细规范**：[spring-boot-testing-standards.md](./java/spring-boot-testing-standards.md) — Spring Boot 测试注解、切片策略、Testcontainers
