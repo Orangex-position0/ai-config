@@ -189,49 +189,57 @@
       "source": "tw93/Waza",
       "sourceType": "github",
       "skillPath": "skills/check/SKILL.md",
-      "computedHash": "e7a70083c1bc0a8d0db97d0936e04576e44753eae687b8a81f72cdae78749a2a"
+      "revision": "b944ba7b815f0c6fec21049e42e7d16efb2da565",
+      "computedHash": "16ad936b236eba5e1e5cf66dd47e8948817f6797b7f6825e4bf2499852f1155d"
     },
     "health": {
       "source": "tw93/Waza",
       "sourceType": "github",
       "skillPath": "skills/health/SKILL.md",
-      "computedHash": "3adb34948648aaba3d49fb95ebf82f3dd67e833984671f8e3e0d460c22868085"
+      "revision": "b944ba7b815f0c6fec21049e42e7d16efb2da565",
+      "computedHash": "c9224be374b5175cc6f2acb956ec19b7b630aa5b625a892d86e9df2a8cd1a1b2"
     },
     "hunt": {
       "source": "tw93/Waza",
       "sourceType": "github",
       "skillPath": "skills/hunt/SKILL.md",
-      "computedHash": "4b44cdc3881fa79c663d8e08ef720d0de0dca5e33caeb73c94d9b1a8bff5031e"
+      "revision": "b944ba7b815f0c6fec21049e42e7d16efb2da565",
+      "computedHash": "8ae2315c6242a7f59a938650e398d977569831ade1346e0fceee5a12cf69d1a1"
     },
     "learn": {
       "source": "tw93/Waza",
       "sourceType": "github",
       "skillPath": "skills/learn/SKILL.md",
-      "computedHash": "9a4beb8a0561b4fbad8ad19f8c1cf4bc2447d80418eb92556978273db6e60221"
+      "revision": "b944ba7b815f0c6fec21049e42e7d16efb2da565",
+      "computedHash": "92c82660b3aa238e49fa48b3cd3b0b518b03f558fac4db6d96da4dc5279b44c4"
     },
     "read": {
       "source": "tw93/Waza",
       "sourceType": "github",
       "skillPath": "skills/read/SKILL.md",
-      "computedHash": "f7f1f51ccfdd7638ce47ce760d6238dab0e8fc2d6b7f58c826f66ccbe11a6543"
+      "revision": "b944ba7b815f0c6fec21049e42e7d16efb2da565",
+      "computedHash": "f04ea5d2c380680431c7d4100bad5f0711b17763b117f80987e22e9c12a90753"
     },
     "think": {
       "source": "tw93/Waza",
       "sourceType": "github",
       "skillPath": "skills/think/SKILL.md",
-      "computedHash": "93213519786d01b7fdac6b3e7e267ad44a1024fa759264084d8912d110e5e2c9"
+      "revision": "b944ba7b815f0c6fec21049e42e7d16efb2da565",
+      "computedHash": "8753a85d811c1c3f3338beea089184eec0f6de1469f374396dbe09d86cf54817"
     },
     "ui": {
       "source": "tw93/Waza",
       "sourceType": "github",
       "skillPath": "skills/ui/SKILL.md",
-      "computedHash": "2cf6624dfb1ea2b0fcaa4920f9a49a415e6cd17f329a195f54d2f9b1f03c6ae3"
+      "revision": "b944ba7b815f0c6fec21049e42e7d16efb2da565",
+      "computedHash": "76f6a56e14f791b507fecfa593e40ddbdd7a99eb89349655138241a5beaa33a5"
     },
     "write": {
       "source": "tw93/Waza",
       "sourceType": "github",
       "skillPath": "skills/write/SKILL.md",
-      "computedHash": "fe5bcca9d570d585bb39090062c16d1b5b34cf3fd699fa767e4d6cc4e2c1f59c"
+      "revision": "b944ba7b815f0c6fec21049e42e7d16efb2da565",
+      "computedHash": "c341449a298b348f50860a50ed96ae80de122d232e3a979292e8dcc4b19146b0"
     },
     "contributor": {
       "source": "Hisn00w/ASu-skills",
