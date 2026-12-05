@@ -3,6 +3,7 @@
 ## 手绘风格图片与封面
 
 - [handdraw-style-prompter](./handdraw-style-prompter/SKILL.md)：来自 [yang0/handraw-style](https://github.com/yang0/handraw-style) 的完整手绘风格、版式、配色和参考图库，用于生成图片提示词与设计文章、视频封面。图片生成需要另有生图工具；视频制作不包含在此包内。使用时遵守包内 `LICENSE` 的署名要求。
+- [guizang-social-card-skill](./guizang-social-card-skill/SKILL.md)：来自 [op7418/guizang-social-card-skill](https://github.com/op7418/guizang-social-card-skill)，用于制作小红书图文卡片、Live Photo 卡片和公众号封面对。使用和再分发时遵守包内 `LICENSE`（AGPL-3.0）。
 
 本目录是 `ai-config` 的 Skill 集合，用于在 Claude Code、Codex 和其他兼容 `SKILL.md` 的 agent 中复用工作流、领域规则和任务套路。
 

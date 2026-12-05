@@ -18,6 +18,7 @@
       "skillPath": "SKILL.md",
       "computedHash": "2a47a3f145985d1414ea35b08d864145a90861ff7ada11074768c8950ce83640"
     },
+    "guizang-social-card-skill": {"source": "op7418/guizang-social-card-skill", "sourceType": "github", "skillPath": "SKILL.md", "sourceCommit": "64d02d435fb092d3b403455a875e842fc8f29b8b", "computedHash": "cb23d959fb7fd4ab44db9ea6da5e2696e21271db92e91b7fc8e63fc7ebc0b4f5"},
     "dbs": {"source": "dontbesilent2025/dbskill", "sourceType": "github", "skillPath": "skills/dbs/SKILL.md", "computedHash": "7a1cf9dcdfa07e4bc089f6ab480d48bf78d4c0e9f62001487cec5b1789c40188"},
     "dbs-action": {"source": "dontbesilent2025/dbskill", "sourceType": "github", "skillPath": "skills/dbs-action/SKILL.md", "computedHash": "8a484d995dbb6592a34270a686298dba13cddbc3f104e55915a9275ff6c00e1b"},
     "dbs-ai-check": {"source": "dontbesilent2025/dbskill", "sourceType": "github", "skillPath": "skills/dbs-ai-check/SKILL.md", "computedHash": "123dc011a846a31528d2fc0df2a3f7bf6582278e8287a66af7d26afdfc0c3cb2"},
