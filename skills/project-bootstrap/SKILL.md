@@ -7,13 +7,14 @@ description: Use when initializing or retrofitting a repository with project sca
 
 ## 定位
 
-本 skill 是**编排器**，同时持有项目初始化所需的中英文空白模板资产。它执行时读取当前宿主的用户全局规范目录（Claude: `~/.claude/rules/`；Codex: `~/.codex/rules/`）作为质量约束，再把 `assets/templates/<language>/` 中的模板**物化**为目标项目里的骨架文件。
+本 skill 是**编排器**，同时持有项目初始化所需的中英文空白模板和文档维护指南资产。它执行时读取当前宿主的用户全局规范目录（Claude: `~/.claude/rules/`；Codex: `~/.codex/rules/`）作为质量约束，再把 `assets/templates/<language>/` 中的模板**物化**为目标项目里的骨架文件。
 
 `<rules>` 表示当前宿主的 rules 根目录：Claude 为 `~/.claude/rules/`，Codex 为 `~/.codex/rules/`。
 
 核心约束：
 
 - 文档模板（架构 / 模块设计 / 提案 / ADR / PRD / BDD / API / CHANGELOG）一律来自 `assets/templates/<language>/`，避免长模板常驻 rules 上下文。
+- **文档维护交付**：将维护指南按实际路径适配到目标项目，优先复用等价入口；指南与模板独立于可选 `AGENTS.md` 交付。根项目指令只承载按需读取和同步要求，维护细则留在项目内指南，不依赖本 skill 的安装路径。
 - **文档职责边界**：文档模板物化仅创建空白骨架，不调查或核实项目架构。文档类型、现状与提案分离、核实信息及维护规则见 [文档模板使用说明](references/documentation.md)；在 Step 2 读取。
 - **语言方案必须确认**：使用本 skill 前先确认中文、英文或双语；双语须一并确认主语言（内容源语言）和需要双语的文档类型。不默认英文为主，不因选择双语就将全部文档生成两份。
 - **项目指令可选**：用户确认后，项目级 `AGENTS.md` 的创建或调整明确委托 `project-agents-md`，先检查可用性，再按其流程展示具体方案并取得写入确认；本 skill 不另建通用指令模板。缺少依赖只阻断该可选项，不自动安装，也不冒充已完成。
@@ -41,7 +42,7 @@ description: Use when initializing or retrofitting a repository with project sca
    若用户已明确给出上述选择，直接复用，不重复询问；选择不完整时只补问缺项。未确认语言方案前，不执行后续步骤。
 2. 确认目标项目根目录。若不含 `.git/`，先提示 `git init`。检查根 `AGENTS.md`：
    - 用户已明确需要或不需要时记录选择，不重复询问。
-   - 文件不存在且用户未指定时，合并到初始化选项中询问：`是否生成项目级 AGENTS.md，用于记录必要的项目约束、验证命令及文档同步要求？` 不把未回答视为同意；该选择不阻断独立的初始化工作。
+   - 文件不存在且用户未指定时，合并到初始化选项中询问：`是否生成项目级 AGENTS.md，用于记录必要的项目约束、验证命令及文档读取、同步要求？` 不把未回答视为同意；该选择不阻断独立的初始化工作。
    - 已有文件默认保留；如发现缺少文档同步约定，只提出补充建议。用户明确同意调整后才进入 Step 9，不按新文件覆盖。
 3. 检测技术栈信号。记录同一 Git 仓库内命中的所有前后端技术栈；下列顺序只用于区分 Tauri 与独立 Rust，不得因先命中 Java 就忽略 Vue/React：
    - `pom.xml` / `build.gradle*` / `**/*.java` → **Java/Spring**
@@ -86,6 +87,7 @@ description: Use when initializing or retrofitting a repository with project sca
 | `docs/features/feature-template.feature` | `assets/templates/<language>/feature-template.feature` |
 | `docs/api/api-template.md`（按需） | `assets/templates/<language>/api-template.md` |
 | `CHANGELOG.md` | `assets/templates/<language>/changelog-template.md` |
+| `docs/documentation-guide.md`（已有等价入口时沿用） | `assets/templates/<language>/documentation-guide-template.md` |
 
 按文档计划读取实际需要的语言模板；源资产保留语言目录和原文件名，不添加语言后缀。
 
@@ -93,7 +95,7 @@ description: Use when initializing or retrofitting a repository with project sca
 
 ### Step 3 · 物化文档模板（语言无关）
 
-在 `<project-root>/` 下按 Step 2 的文档计划物化架构骨架、模块设计与提案空白模板、ADR / PRD / BDD 模板和 CHANGELOG；单语默认对应如下，双语按使用说明映射路径。全部保留模板占位符，不填充未经核实的项目内容。已有同名文件跳过并提示，不覆盖。若目标项目存在 API/接口契约需求，同时生成 API 文档模板：
+在 `<project-root>/` 下按 Step 2 的文档计划物化架构骨架、模块设计与提案空白模板、ADR / PRD / BDD 模板和 CHANGELOG；单语默认对应如下，双语按使用说明映射路径。空白文档模板保留占位符；维护指南按实际文件适配，不填充未经核实的项目内容。已有同名文件跳过并提示，不覆盖。若目标项目存在 API/接口契约需求，同时生成 API 文档模板：
 
 1. `docs/adr/adr-template.md` ← `assets/templates/<language>/adr-template.md`（占位符 `<...>` 保留）。
 2. `docs/prd/prd-template.md` ← `assets/templates/<language>/prd-template.md`。
@@ -103,12 +105,13 @@ description: Use when initializing or retrofitting a repository with project sca
 6. `ARCHITECTURE.md` ← `assets/templates/<language>/architecture-template.md`。默认创建待填写骨架；若已有其他位置的当前架构文档，沿用其位置并跳过创建，不增加重复入口。
 7. `docs/design/design-template.md` ← `assets/templates/<language>/design-template.md`。只创建可复用模板，不凭空创建具体模块文档。
 8. `docs/proposals/proposal-template.md` ← `assets/templates/<language>/proposal-template.md`。只创建可复用模板，不凭空创建具体提案。
+9. `docs/documentation-guide.md` ← `assets/templates/<language>/documentation-guide-template.md`。按使用说明中的「维护指南交付」适配实际入口、职责、语言和状态；默认仅使用主语言。已有等价指南时沿用，不覆盖或另建重复入口，缺项在收尾报告。
 
 双语文档只为已选类型创建两种语言的骨架；未选类型使用主语言。按使用说明添加实际路径的语言互链；语言目录布局下，新建根架构入口仅作导航，不复制正文。CHANGELOG 遵循其专用双语规则，不机械复制到语言目录。已有正式文档缺少译文时只报告缺口，不自动翻译，也不创建空白文档冒充译文。
 
 架构和模块设计骨架保持“尚未核实”状态，不自动填写核实日期或 commit SHA。具体文档的编写和核实不属于本步骤；未实施内容仅放在明确标记为 `Proposed` 的提案中。其他路径约定与维护要求见 [文档模板使用说明](references/documentation.md)。
 
-→ 验证：按文档计划逐项核对实际文件或跳过原因；单语默认七项，需要 API 时额外增加 API 模板。双语仅扩展已选范围，语言互链目标存在，既有文件未改动，架构入口与正文不重复；生成文件满足相关 rules 和按文档类型的元数据约定，不统一添加文档版本表；现状骨架未被标记为已核实，API 跳过原因明确。
+→ 验证：按文档计划逐项核对实际文件或跳过原因；单语默认七项骨架／模板及一份维护指南，需要 API 时额外增加 API 模板。双语仅扩展已选范围，语言互链目标存在，既有文件未改动，架构入口与正文不重复；生成文件满足相关 rules 和按文档类型的元数据约定，不统一添加文档版本表；现状骨架未被标记为已核实，API 跳过原因明确；维护指南的入口清单已适配且不依赖 skill 安装路径，已区分指南可达与根指令路由接入状态。
 
 ### Step 4 · 判断是否物化 GitHub 开源模板
 
@@ -196,7 +199,7 @@ description: Use when initializing or retrofitting a repository with project sca
 
 仅当用户在 Step 1 或后续明确同意创建／调整项目级 `AGENTS.md` 时，读取 [项目指令委托](references/agents-md.md)，先解析并完整读取 `project-agents-md` 的实际 `SKILL.md`，再按其流程处理。传入目标根目录、本次实际生成／跳过的文件、验证命令的依据及执行结果、实际文档路径和用户需求；不把通用初始化授权当作具体指令内容的写入批准。
 
-由受托 skill 展示精简的项目指令方案，包括适用的文档同步约定，取得用户对具体内容的确认后再写入。使用用户确认的单一指令语言，不因文档双语选项自动生成两个 `AGENTS.md`；已有文件仅做获准的局部调整。未安装／未发现、路径失效或读取失败时，按委托说明显式提示原因，本项标记未完成，其他独立产物保留；不得自动安装或自行生成替代指令文件。
+由受托 skill 展示精简的项目指令方案，包括适用的开发前读取路由、维护指南入口及交付前同步约定，取得用户对具体内容的确认后再写入。使用用户确认的单一指令语言，不因文档双语选项自动生成两个 `AGENTS.md`；已有文件仅做获准的局部调整。未安装／未发现、路径失效或读取失败时，按委托说明显式提示原因，本项标记未完成，其他独立产物保留；不得自动安装或自行生成替代指令文件。
 
 → 验证：按实际状态汇报用户选择跳过、等待确认、依赖不可用，或已按获准方案创建／调整；仅完成该项实际验证后才标记完成。检查项目命令和引用可追溯、原有有效指令及无关内容保留、无自动生成的双语副本或兼容入口文件。
 
@@ -214,6 +217,7 @@ description: Use when initializing or retrofitting a repository with project sca
 - `docs/features/feature-template.feature` — BDD Gherkin 空白模板
 - `docs/api/api-template.md` — API / 接口文档空白模板（存在 API/接口契约需求时）
 - `CHANGELOG.md` — Keep a Changelog 初始文件
+- `docs/documentation-guide.md` — 项目内文档职责、读取与修改流程、版本及状态管理指南；优先复用等价入口，默认仅主语言
 - `AGENTS.md` — 可选项目指令，由 `project-agents-md` 在可用且具体方案获准后创建／局部调整，不属于空白文档模板
 - `.github/pull_request_template.md` — GitHub PR 模板（仅开源到 GitHub 时）
 - `.github/ISSUE_TEMPLATE/*.md` — GitHub issue 模板（仅开源到 GitHub 时）
@@ -224,6 +228,8 @@ description: Use when initializing or retrofitting a repository with project sca
 - Rust workflow 文件（Rust/Tauri `src-tauri`）— 由 `$rust-workflow` 按目标项目状态决定
 - `<stack>/` 目录骨架（React+TS / Vue+TS / Tauri / Rust 除外，分别交给对应 workflow skill）
 - `.git/hooks/` — hooks 框架注册的钩子
+
+收尾分别报告模板生成、维护指南及其可达入口、根 `AGENTS.md` 文档路由接入状态，以及仍待填写的骨架。未接入根指令时明确说明“指南已交付，agent 自动读取路由未接入”；仅有静态链接不代表已验证后续 agent 行为。
 
 可选扩展（用户提及再加，不主动生成）：`.editorconfig`、`README.md`。
 
