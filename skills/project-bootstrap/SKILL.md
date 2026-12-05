@@ -147,6 +147,8 @@ description: Use when initializing or retrofitting a repository with project sca
 - Python：`references/python.md`。
 - Rust：不在本步骤生成，委托 `$rust-workflow`。
 
+**可选本地预演**：本次生成或发现 GitHub Actions workflow 时，收尾推荐一次 [nektos/act](https://github.com/nektos/act)，用于本地辅助调试；不存在 workflow 时不推荐。仅推荐时不安装工具、不运行 workflow、不生成配置，也不增加确认问题。用户要求使用时，读取 [act 本地预演](references/act.md)。本地预演不能替代 GitHub Actions 的实际验证。
+
 → 验证：需要 CI 时 `.github/workflows/ci.yml` 存在且未覆盖既有同名文件；不需要 CI 时收尾说明跳过原因；任何情况都不生成 CD/release workflow。
 
 ### Step 6 · 生成 Git hooks 配置
